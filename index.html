@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Настольные игры</title>
     <style>
-        /* === ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ И ТЕМЫ === */
         :root {
             --bg-color: #302e2b;
             --panel-bg: #262421;
@@ -83,7 +82,6 @@
             border: none;
             border-radius: 7px;
             cursor: pointer;
-            transition: 0.15s;
         }
 
         button.tab.active {
@@ -110,10 +108,7 @@
             outline: none;
         }
 
-        #difficulty-select {
-            flex: 1;
-            text-align: center;
-        }
+        #difficulty-select { flex: 1; text-align: center; }
 
         #status {
             font-size: 1rem;
@@ -123,7 +118,6 @@
             min-height: 1.3em;
         }
 
-        /* === ДОСКА ШАШЕК И ШАХМАТ === */
         #board-container {
             display: flex;
             justify-content: center;
@@ -138,7 +132,7 @@
             border-radius: 4px;
             overflow: hidden;
             user-select: none;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+            background: var(--panel-bg);
         }
 
         .cell {
@@ -151,14 +145,6 @@
 
         .white-cell { background-color: var(--cell-light); }
         .black-cell { background-color: var(--cell-dark); }
-
-        body.theme-wood .white-cell {
-            background-image: repeating-linear-gradient(90deg, rgba(139,69,19,0.06) 0px, rgba(139,69,19,0.06) 2px, transparent 2px, transparent 7px);
-        }
-        body.theme-wood .black-cell {
-            background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 2px, transparent 2px, transparent 6px);
-        }
-
         .selected-cell { background-color: var(--selected-bg) !important; }
         .check-cell { background-color: var(--check-bg) !important; }
 
@@ -180,10 +166,8 @@
             border: 3px solid var(--hint-dot);
             position: absolute;
             pointer-events: none;
-            box-sizing: border-box;
         }
 
-        /* === ШАШКИ === */
         .checker {
             width: 78%;
             height: 78%;
@@ -193,46 +177,41 @@
             justify-content: center;
             font-size: 0.9rem;
             font-weight: bold;
-            position: relative;
             z-index: 2;
         }
 
-        .checker.white {
-            background-color: #ffffff;
-            border: 2.5px solid #2b2b2b;
-            color: #2b2b2b;
-        }
-        .checker.black {
-            background-color: #2b2b2b;
-            border: 2.5px solid #111111;
-            color: #ffffff;
-        }
+        .checker.white { background: #fff; border: 2.5px solid #2b2b2b; color: #2b2b2b; }
+        .checker.black { background: #2b2b2b; border: 2.5px solid #111; color: #fff; }
 
         body.theme-wood .checker.white {
-            background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f0e6d2 60%, #cbb896 100%);
+            background: radial-gradient(circle at 32% 30%, #fff 0%, #f0e6d2 60%, #cbb896 100%);
             border: 1.5px solid #8c7355;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.9);
-            color: #5c4326;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.45);
         }
         body.theme-wood .checker.black {
             background: radial-gradient(circle at 32% 30%, #66584f 0%, #2c221e 65%, #120d0a 100%);
             border: 1.5px solid #0e0906;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.22);
-            color: #f0d0a0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.55);
         }
 
-        /* === ШАХМАТНЫЕ SVG-ФИГУРЫ === */
-        .chess-svg {
-            width: 86%;
-            height: 86%;
+        .chess-piece {
+            font-size: min(7.5vw, 34px);
+            line-height: 1;
             z-index: 2;
             pointer-events: none;
+            user-select: none;
         }
-        body.theme-wood .chess-svg {
-            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.5));
+        .chess-piece.white {
+            color: #fff;
+            -webkit-text-stroke: 1.4px #222;
+            text-shadow: 0 1px 0 #222;
         }
+        .chess-piece.black {
+            color: #222;
+            -webkit-text-stroke: 0.6px #111;
+        }
+        body.theme-wood .chess-piece { filter: drop-shadow(0 2px 2px rgba(0,0,0,0.45)); }
 
-        /* === НАРДЫ === */
         #backgammon-container {
             display: none;
             flex-direction: column;
@@ -248,23 +227,12 @@
             background: var(--bg-surface);
             border: 5px solid var(--bar-color);
             border-radius: 6px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
             overflow: hidden;
             user-select: none;
         }
 
-        .bg-half-row {
-            display: flex;
-            height: 155px;
-            width: 100%;
-        }
-
-        .bg-quadrant {
-            display: flex;
-            flex: 1;
-            justify-content: space-around;
-        }
-
+        .bg-half-row { display: flex; height: 155px; width: 100%; }
+        .bg-quadrant { display: flex; flex: 1; }
         .bg-bar {
             width: 24px;
             background: var(--bar-color);
@@ -272,7 +240,6 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
             cursor: pointer;
         }
 
@@ -284,7 +251,6 @@
             align-items: center;
             cursor: pointer;
         }
-
         .bg-point.top { justify-content: flex-start; padding-top: 2px; }
         .bg-point.bottom { justify-content: flex-end; padding-bottom: 2px; }
 
@@ -293,14 +259,12 @@
             left: 0;
             width: 100%;
             height: 85%;
-            z-index: 0;
             pointer-events: none;
         }
         .bg-point.top .bg-tri { top: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
         .bg-point.bottom .bg-tri { bottom: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-
-        .bg-tri.light { background-color: var(--tri-light); }
-        .bg-tri.dark { background-color: var(--tri-dark); }
+        .bg-tri.light { background: var(--tri-light); }
+        .bg-tri.dark { background: var(--tri-dark); }
 
         .bg-point.selected-point::before {
             content: '';
@@ -308,9 +272,7 @@
             inset: 0;
             background: var(--selected-bg);
             opacity: 0.45;
-            z-index: 1;
         }
-
         .bg-point.target-point::after {
             content: '';
             position: absolute;
@@ -335,30 +297,9 @@
             justify-content: center;
             font-size: 0.65rem;
             font-weight: bold;
-            flex-shrink: 0;
         }
-
-        .bg-checker.white {
-            background: #fff;
-            border: 2px solid #2b2b2b;
-            color: #2b2b2b;
-        }
-        .bg-checker.black {
-            background: #2b2b2b;
-            border: 2px solid #111;
-            color: #fff;
-        }
-
-        body.theme-wood .bg-checker.white {
-            background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f0e6d2 60%, #cbb896 100%);
-            border: 1.5px solid #8c7355;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.45);
-        }
-        body.theme-wood .bg-checker.black {
-            background: radial-gradient(circle at 32% 30%, #66584f 0%, #2c221e 65%, #120d0a 100%);
-            border: 1.5px solid #0e0906;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.55);
-        }
+        .bg-checker.white { background: #fff; border: 2px solid #2b2b2b; color: #2b2b2b; }
+        .bg-checker.black { background: #2b2b2b; border: 2px solid #111; color: #fff; }
 
         .bg-controls {
             display: flex;
@@ -368,98 +309,45 @@
             margin-top: 10px;
             gap: 8px;
         }
-
-        .dice-box {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
+        .dice-box { display: flex; gap: 8px; }
         .die {
-            width: 34px;
-            height: 34px;
-            background: #fff;
-            color: #222;
-            border: 2px solid #222;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 34px; height: 34px;
+            background: #fff; color: #222;
+            border: 2px solid #222; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
             font-weight: 800;
-            font-size: 1.1rem;
         }
-
         .bg-off-info {
             font-size: 0.85rem;
             background: var(--panel-bg);
             padding: 6px 10px;
             border-radius: 8px;
-            text-align: center;
         }
-
         #btn-bear-off {
-            padding: 8px 12px;
-            background: #d97706;
-            color: #fff;
-            border: none;
-            border-radius: 7px;
-            font-weight: 600;
-            cursor: pointer;
-            display: none;
+            padding: 8px 12px; background: #d97706; color: #fff;
+            border: none; border-radius: 7px; font-weight: 600; display: none;
         }
 
-        .bottom-controls {
-            display: flex;
-            gap: 10px;
-            margin-top: 14px;
-        }
-
+        .bottom-controls { display: flex; gap: 10px; margin-top: 14px; }
         button.primary {
-            padding: 10px 24px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.15s;
+            padding: 10px 24px; font-size: 0.95rem; font-weight: 600;
+            background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer;
         }
         button.primary:hover { background: var(--accent-hover); }
 
         #promo-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.65);
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.65); align-items: center; justify-content: center; z-index: 100;
         }
-        .promo-box {
-            background: var(--panel-bg);
-            padding: 16px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-        }
-        .promo-box h3 { margin: 0 0 12px 0; font-size: 1rem; }
-        .promo-choices { display: flex; gap: 10px; justify-content: center; }
+        .promo-box { background: var(--panel-bg); padding: 16px; border-radius: 12px; text-align: center; }
+        .promo-choices { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
         .promo-btn {
-            width: 54px;
-            height: 54px;
-            background: var(--cell-light);
-            border: 2px solid var(--accent);
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 52px; height: 52px; background: var(--cell-light);
+            border: 2px solid var(--accent); border-radius: 8px; font-size: 1.8rem; cursor: pointer;
         }
     </style>
 </head>
 <body>
-
     <div class="top-bar">
         <div id="menu">
             <button id="btn-checkers" class="tab active" onclick="switchGame('checkers')">Шашки</button>
@@ -468,7 +356,7 @@
         </div>
         <div class="settings-row">
             <button id="theme-toggle" class="setting-btn" onclick="toggleTheme()">🎨 Минимал</button>
-            <select id="difficulty-select" onchange="changeDifficulty(this.value)" title="Сложность бота">
+            <select id="difficulty-select" onchange="changeDifficulty(this.value)">
                 <option value="easy">Бот: Лёгкий</option>
                 <option value="medium" selected>Бот: Средний</option>
                 <option value="hard">Бот: Сложный</option>
@@ -479,12 +367,8 @@
 
     <div id="status">Ваш ход</div>
 
-    <!-- Шашки и Шахматы -->
-    <div id="board-container">
-        <div id="board"></div>
-    </div>
+    <div id="board-container"><div id="board"></div></div>
 
-    <!-- Нарды -->
     <div id="backgammon-container">
         <div class="bg-board" id="bg-board"></div>
         <div class="bg-controls">
@@ -499,123 +383,160 @@
         <button id="reset" class="primary" onclick="initCurrentGame()">Новая игра</button>
     </div>
 
-    <!-- Выбор фигуры при превращении пешки -->
     <div id="promo-modal">
         <div class="promo-box">
-            <h3>Выберите фигуру</h3>
+            <div>Выберите фигуру</div>
             <div class="promo-choices" id="promo-choices"></div>
         </div>
     </div>
 
 <script>
-    /* ==========================================
-       ЗВУКОВОЙ ДВИЖОК (Web Audio API)
-       ========================================== */
+(function() {
+    const CHESS_GLYPHS = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+    const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
+    let currentTheme = localStorage.getItem('board_theme') || 'minimal';
+    let botDifficulty = localStorage.getItem('board_difficulty') || 'medium';
     let soundEnabled = localStorage.getItem('board_sound') !== 'off';
-    const soundBtn = document.getElementById('sound-toggle');
     let audioCtx = null;
 
-    function getAudioCtx() {
-        if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-        return audioCtx;
-    }
+    let currentGame = 'checkers';
+    let board = [], playerColor = 'white', botColor = 'black', turn = 'white';
+    let selected = null, gameOver = false, chainPiece = null, enPassantTarget = null, pendingPromotion = null;
 
-    function updateSoundBtn() {
-        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-    }
-    function toggleSound() {
-        soundEnabled = !soundEnabled;
-        localStorage.setItem('board_sound', soundEnabled ? 'on' : 'off');
-        updateSoundBtn();
-        if (soundEnabled) playSound('move');
-    }
-    updateSoundBtn();
+    let bgPoints = [], bgBar = { white: 0, black: 0 }, bgOff = { white: 0, black: 0 };
+    let bgTurn = 'white', bgDice = [], bgSelected = null, bgRolled = false, bgGameOver = false;
+
+    const statusEl = document.getElementById('status');
+    const boardEl = document.getElementById('board');
+    const boardContainer = document.getElementById('board-container');
+    const bgContainer = document.getElementById('backgammon-container');
+    const btnRoll = document.getElementById('btn-roll');
+    const themeBtn = document.getElementById('theme-toggle');
+    const soundBtn = document.getElementById('sound-toggle');
+    const diffSelect = document.getElementById('difficulty-select');
+
+    diffSelect.value = botDifficulty;
 
     function playSound(type) {
         if (!soundEnabled) return;
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-
-        const playTone = (freq, endFreq, duration, wave, gainVal, delay = 0) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = wave;
-            osc.frequency.setValueAtTime(freq, now + delay);
-            if (endFreq !== freq) {
-                osc.frequency.exponentialRampToValueAtTime(endFreq, now + delay + duration);
-            }
-            gain.gain.setValueAtTime(gainVal, now + delay);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type === 'capture' ? 'square' : 'triangle';
+            osc.frequency.setValueAtTime(type === 'capture' ? 180 : type === 'dice' ? 480 : 260, now);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
             osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + delay);
-            osc.stop(now + delay + duration);
-        };
-
-        if (type === 'move') {
-            playTone(260, 120, 0.06, 'triangle', 0.18);
-        } else if (type === 'capture') {
-            playTone(180, 75, 0.1, 'square', 0.14);
-            playTone(420, 180, 0.08, 'triangle', 0.12, 0.03);
-        } else if (type === 'check') {
-            playTone(580, 580, 0.12, 'sine', 0.14);
-            playTone(440, 440, 0.14, 'sine', 0.12, 0.11);
-        } else if (type === 'dice') {
-            playTone(480, 220, 0.04, 'triangle', 0.14, 0);
-            playTone(540, 260, 0.04, 'triangle', 0.12, 0.06);
-            playTone(420, 190, 0.05, 'triangle', 0.12, 0.12);
-        } else if (type === 'win') {
-            playTone(523, 523, 0.15, 'triangle', 0.15, 0);
-            playTone(659, 659, 0.15, 'triangle', 0.15, 0.13);
-            playTone(784, 784, 0.3, 'triangle', 0.18, 0.26);
-        }
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        } catch (_) {}
     }
 
-    /* ==========================================
-       ГЛОБАЛЬНЫЕ ТЕМЫ И СЛОЖНОСТЬ БОТА
-       ========================================== */
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const diffSelect = document.getElementById('difficulty-select');
-    let currentTheme = localStorage.getItem('board_theme') || 'minimal';
-    let botDifficulty = localStorage.getItem('board_difficulty') || 'medium';
-    diffSelect.value = botDifficulty;
-
-    function changeDifficulty(val) {
-        botDifficulty = val;
-        localStorage.setItem('board_difficulty', val);
-    }
-
-    function applyTheme() {
+    function applyUIState() {
         document.body.classList.toggle('theme-wood', currentTheme === 'wood');
-        themeToggleBtn.textContent = currentTheme === 'wood' ? '🪵 Дерево' : '🎨 Минимал';
+        themeBtn.textContent = currentTheme === 'wood' ? '🪵 Дерево' : '🎨 Минимал';
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
     }
 
-    function toggleTheme() {
+    window.toggleTheme = function() {
         currentTheme = currentTheme === 'minimal' ? 'wood' : 'minimal';
         localStorage.setItem('board_theme', currentTheme);
-        applyTheme();
-        if (currentGame !== 'backgammon') renderBoardGame();
-        else bgRender();
+        applyUIState();
+        if (currentGame === 'backgammon') bgRender(); else renderBoardGame();
+    };
+
+    window.toggleSound = function() {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('board_sound', soundEnabled ? 'on' : 'off');
+        applyUIState();
+        playSound('move');
+    };
+
+    window.changeDifficulty = function(v) {
+        botDifficulty = v;
+        localStorage.setItem('board_difficulty', v);
+    };
+
+    window.switchGame = function(game) {
+        currentGame = game;
+        document.getElementById('btn-checkers').classList.toggle('active', game === 'checkers');
+        document.getElementById('btn-chess').classList.toggle('active', game === 'chess');
+        document.getElementById('btn-backgammon').classList.toggle('active', game === 'backgammon');
+        boardContainer.style.display = game === 'backgammon' ? 'none' : 'flex';
+        bgContainer.style.display = game === 'backgammon' ? 'flex' : 'none';
+        btnRoll.style.display = game === 'backgammon' ? 'inline-block' : 'none';
+        initCurrentGame();
+    };
+
+    window.initCurrentGame = function() {
+        if (currentGame === 'backgammon') bgInit(); else initBoardGame();
+    };
+
+    const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+    const cloneBoard = b => b.map(row => row.map(cell => cell ? { ...cell } : null));
+
+    function initBoardGame() {
+        board = Array.from({ length: 8 }, () => Array(8).fill(null));
+        playerColor = Math.random() < 0.5 ? 'white' : 'black';
+        botColor = playerColor === 'white' ? 'black' : 'white';
+        turn = 'white';
+        selected = null; gameOver = false; chainPiece = null; enPassantTarget = null; pendingPromotion = null;
+        document.getElementById('promo-modal').style.display = 'none';
+
+        if (currentGame === 'checkers') {
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 !== 0) {
+                if (r < 3) board[r][c] = { color: 'black', isKing: false };
+                else if (r > 4) board[r][c] = { color: 'white', isKing: false };
+            }
+        } else {
+            const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+            for (let c = 0; c < 8; c++) {
+                board[0][c] = { color: 'black', type: back[c], moved: false };
+                board[1][c] = { color: 'black', type: 'P', moved: false };
+                board[6][c] = { color: 'white', type: 'P', moved: false };
+                board[7][c] = { color: 'white', type: back[c], moved: false };
+            }
+        }
+        updateStatus();
+        renderBoardGame();
+        if (turn === botColor) setTimeout(botTurn, 450);
     }
-    applyTheme();
 
-    /* ==========================================
-       ВЕКТОРНЫЕ SVG-ФИГУРЫ ДЛЯ ШАХМАТ
-       ========================================== */
-    function getChessSVG(type, color) {
-        const isWood = currentTheme === 'wood';
-        const fill = color === 'white' ? (isWood ? '#f8efe0' : '#ffffff') : (isWood ? '#2c1e16' : '#262626');
-        const stroke = color === 'white' ? (isWood ? '#5c4028' : '#222222') : (isWood ? '#0f0906' : '#111111');
-        const detail = color === 'white' ? (isWood ? '#5c4028' : '#222222') : (isWood ? '#e6d3b3' : '#f0f0f0');
+    function renderBoardGame() {
+        boardEl.innerHTML = '';
+        const order = playerColor === 'white' ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
+        let hints = [];
+        if (selected && !gameOver && turn === playerColor) {
+            hints = currentGame === 'checkers'
+                ? getLegalCheckersMoves(playerColor).filter(m => m.fromR === selected.r && m.fromC === selected.c)
+                : getLegalChessMovesForPiece(selected.r, selected.c);
+        }
+        const kingPos = (currentGame === 'chess' && isKingInCheck(turn, board)) ? findKing(turn, board) : null;
 
-        const shapes = {
-            K: `<path d="M22.5 11.63V6M20 8h5" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
-                <path d="M11.5 37c
+        for (const r of order) for (const c of order) {
+            const cell = document.createElement('div');
+            cell.className = `cell ${(r + c) % 2 === 0 ? 'white-cell' : 'black-cell'}`;
+            if (selected && selected.r === r && selected.c === c) cell.classList.add('selected-cell');
+            if (kingPos && kingPos.r === r && kingPos.c === c) cell.classList.add('check-cell');
+            const hint = hints.find(m => m.toR === r && m.toC === c);
+            if (hint) cell.classList.add((hint.capture || board[r][c] || hint.enPassant) ? 'hint-capture' : 'hint-dot');
+            cell.onclick = () => onCellClick(r, c);
+
+            const p = board[r][c];
+            if (p) {
+                if (currentGame === 'checkers') {
+                    const el = document.createElement('div');
+                    el.className = `checker ${p.color}`;
+                    if (p.isKing) el.textContent = '★';
+                    cell.appendChild(el);
+                } else {
+                    const el = document.createElement('div');
+                    el.className = `chess-piece ${p.color}`;
+                    el.textContent =
