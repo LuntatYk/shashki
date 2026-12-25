@@ -140,37 +140,57 @@
 
     function botTurn() {
         if (turn !== 'red') return;
-        
-        let validMoves = [];
+
+        let captures = [];
+        let moves = [];
+
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
                 const piece = board[r][c];
                 if (piece && piece.color === 'red') {
-                    // Простые ходы для примера
-                    const dirs = [[1, -1], [1, 1]];
-                    if (piece.isKing) dirs.push([-1, -1], [-1, 1]);
-                    
+                    const dirs = piece.isKing
+                        ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+                        : [[1, -1], [1, 1]];
+
                     for (const [dr, dc] of dirs) {
-                        const tr = r + dr;
-                        const tc = c + dc;
-                        if (tr >= 0 && tr < 8 && tc >= 0 && tc < 8 && !board[tr][tc]) {
-                            validMoves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                        // Проверка взятия
+                        const jumpR = r + dr * 2;
+                        const jumpC = c + dc * 2;
+                        const midR = r + dr;
+                        const midC = c + dc;
+
+                        if (jumpR >= 0 && jumpR < 8 && jumpC >= 0 && jumpC < 8 && !board[jumpR][jumpC]) {
+                            if (board[midR][midC] && board[midR][midC].color === 'white') {
+                                captures.push({ fromR: r, fromC: c, toR: jumpR, toC: jumpC });
+                            }
+                        }
+
+                        // Проверка обычного хода
+                        const toR = r + dr;
+                        const toC = c + dc;
+                        if (toR >= 0 && toR < 8 && toC >= 0 && toC < 8 && !board[toR][toC]) {
+                            moves.push({ fromR: r, fromC: c, toR, toC });
                         }
                     }
                 }
             }
         }
 
-        if (validMoves.length > 0) {
-            const move = validMoves[Math.floor(Math.random() * validMoves.length)];
+        if (captures.length > 0) {
+            const move = captures[Math.floor(Math.random() * captures.length)];
             movePiece(move.fromR, move.fromC, move.toR, move.toC);
-            render();
-            if(!checkWin()) {
-                turn = 'white';
-                updateStatus();
-            }
+        } else if (moves.length > 0) {
+            const move = moves[Math.floor(Math.random() * moves.length)];
+            movePiece(move.fromR, move.fromC, move.toR, move.toC);
         } else {
             statusEl.textContent = 'Белые победили!';
+            return;
+        }
+
+        render();
+        if (!checkWin()) {
+            turn = 'white';
+            updateStatus();
         }
     }
 
