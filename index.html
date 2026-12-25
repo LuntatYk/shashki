@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шашки Web App</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #2c3e50; color: white; margin: 0; padding: 20px; }
+        #status { font-size: 1.2rem; margin-bottom: 15px; font-weight: bold; }
+        #board { display: grid; grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px); border: 4px solid #34495e; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .cell { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .white { background-color: #ecf0f1; }
+        .black { background-color: #7f8c8d; }
+        .piece { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; }
+        .piece.white { background: #fff; border: 2px solid #ccc; color: #333; }
+        .piece.red { background: #e74c3c; border: 2px solid #c0392b; color: #fff; }
+        .piece.selected { outline: 3px solid #f1c40f; box-shadow: 0 0 10px #f1c40f; }
+        button { margin-top: 20px; padding: 10px 20px; font-size: 1rem; background: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="status">Ваш ход (Белые)</div>
+    <div id="board"></div>
+    <button onclick="initGame()">Новая игра</button>
+
+<script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    let board = [];
+    let turn = 'white';
+    let selected = null;
+
+    function initGame() {
+        board = [];
+        turn = 'white';
+        selected = null;
+        updateStatus();
+
+        for (let r = 0; r < 8; r++) {
+            board[r] = [];
+            for (let c = 0; c < 8; c++) {
+                if ((r + c) % 2 !== 0) {
+                    if (r < 3) board[r][c] = { color: 'red', isKing: false };
+                    else if (r > 4) board[r][c] = { color: 'white', isKing: false };
+                    else board[r][c] = null;
+                } else {
+                    board[r][c] = null;
+                }
+            }
+        }
+        render();
+    }
+
+    function render() {
+        boardEl.innerHTML = '';
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const cell = document.createElement('div');
+                cell.className = `cell ${(r + c) % 2 === 0 ? 'white' : 'black'}`;
+                cell.dataset.r = r;
+                cell.dataset.c = c;
+                cell.onclick = () => onCellClick(r, c);
+
+                const piece = board[r][c];
+                if (piece) {
+                    const pieceEl = document.createElement('div');
+                    pieceEl.className = `piece ${piece.color}`;
+                    if (piece.isKing) pieceEl.textContent = '👑';
+                    if (selected && selected.r === r && selected.c === c) pieceEl.classList.add('selected');
+                    cell.appendChild(pieceEl);
+                }
+                boardEl.appendChild(cell);
+            }
+        }
+    }
+
+    function onCellClick(r, c) {
+        if (turn !== 'white') return;
+
+        const piece = board[r][c];
+        if (piece && piece.color === 'white') {
+            selected = { r, c };
+            render();
+            return;
+        }
+
+        if (selected) {
+            if (movePiece(selected.r, selected.c, r, c)) {
+                selected = null;
+                render();
+                if (checkWin()) return;
+                turn = 'red';
+                updateStatus();
+                setTimeout(botTurn, 700);
+            }
+        }
+    }
+
+    function movePiece(fromR, fromC, toR, toC) {
+        if ((toR + toC) % 2 === 0 || board[toR][toC] !== null) return false;
+
+        const piece = board[fromR][fromC];
+        const dr = toR - fromR;
+        const dc = toC - fromC;
+
+        const dir = piece.color === 'white' ? -1 : 1;
+        const isForwardRow = piece.isKing ? true : (dr === dir);
+
+        // Обычный ход
+        if (isForwardRow && Math.abs(dr) === 1 && Math.abs(dc) === 1) {
+            board[toR][toC] = piece;
+            board[fromR][fromC] = null;
+            promoteIfPossible(toR, piece);
+            return true;
+        }
+
+        // Взятие
+        if ((piece.isKing || Math.abs(dr) === 2) && Math.abs(dc) === 2) {
+            const midR = fromR + dr / 2;
+            const midC = fromC + dc / 2;
+            const midPiece = board[midR][midC];
+
+            if (midPiece && midPiece.color !== piece.color) {
+                board[toR][toC] = piece;
+                board[fromR][fromC] = null;
+                board[midR][midC] = null;
+                promoteIfPossible(toR, piece);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function promoteIfPossible(r, piece) {
+        if (piece.color === 'white' && r === 0) piece.isKing = true;
+        if (piece.color === 'red' && r === 7) piece.isKing = true;
+    }
+
+    function botTurn() {
+        if (turn !== 'red') return;
+        
+        let validMoves = [];
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const piece = board[r][c];
+                if (piece && piece.color === 'red') {
+                    // Простые ходы для примера
+                    const dirs = [[1, -1], [1, 1]];
+                    if (piece.isKing) dirs.push([-1, -1], [-1, 1]);
+                    
+                    for (const [dr, dc] of dirs) {
+                        const tr = r + dr;
+                        const tc = c + dc;
+                        if (tr >= 0 && tr < 8 && tc >= 0 && tc < 8 && !board[tr][tc]) {
+                            validMoves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                        }
+                    }
+                }
+            }
+        }
+
+        if (validMoves.length > 0) {
+            const move = validMoves[Math.floor(Math.random() * validMoves.length)];
+            movePiece(move.fromR, move.fromC, move.toR, move.toC);
+            render();
+            if(!checkWin()) {
+                turn = 'white';
+                updateStatus();
+            }
+        } else {
+            statusEl.textContent = 'Белые победили!';
+        }
+    }
+
+    function checkWin() {
+        let whiteCount = 0;
+        let redCount = 0;
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                if (board[r][c]?.color === 'white') whiteCount++;
+                if (board[r][c]?.color === 'red') redCount++;
+            }
+        }
+        if (redCount === 0) { statusEl.textContent = 'Вы победили!'; return true; }
+        if (whiteCount === 0) { statusEl.textContent = 'Бот победил!'; return true; }
+        return false;
+    }
+
+    function updateStatus() {
+        statusEl.textContent = turn === 'white' ? 'Ваш ход (Белые)' : 'Ход бота...';
+    }
+
+    initGame();
+</script>
+</body>
+</html>
