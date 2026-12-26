@@ -18,7 +18,6 @@
             --selected-bg: rgba(186, 202, 68, 0.85);
             --hint-dot: rgba(0, 0, 0, 0.22);
             --check-bg: rgba(235, 64, 52, 0.75);
-            /* Нарды минимализм */
             --bg-surface: #e6e4d5;
             --tri-light: #eeeed2;
             --tri-dark: #769656;
@@ -36,7 +35,6 @@
             --board-border: #3d2111;
             --selected-bg: rgba(255, 215, 0, 0.55);
             --hint-dot: rgba(30, 15, 5, 0.35);
-            /* Нарды дерево */
             --bg-surface: #d4a76a;
             --tri-light: #f0d0a0;
             --tri-dark: #6e3514;
@@ -58,11 +56,9 @@
             transition: background-color 0.2s, color 0.2s;
         }
 
-        /* Верхняя панель */
         .top-bar {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
+            flex-direction: column;
             gap: 8px;
             width: 100%;
             max-width: 400px;
@@ -75,8 +71,6 @@
             background: var(--panel-bg);
             padding: 4px;
             border-radius: 10px;
-            flex: 1;
-            justify-content: space-between;
         }
 
         button.tab {
@@ -97,16 +91,28 @@
             color: #fff;
         }
 
-        #theme-toggle {
+        .settings-row {
+            display: flex;
+            gap: 6px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting-btn, #difficulty-select {
             background: var(--panel-bg);
             color: var(--text-color);
-            border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
-            white-space: nowrap;
+            outline: none;
+        }
+
+        #difficulty-select {
+            flex: 1;
+            text-align: center;
         }
 
         #status {
@@ -202,7 +208,6 @@
             color: #ffffff;
         }
 
-        /* Деревянная/3D тема для шашек */
         body.theme-wood .checker.white {
             background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f0e6d2 60%, #cbb896 100%);
             border: 1.5px solid #8c7355;
@@ -383,7 +388,6 @@
             font-weight: 800;
             font-size: 1.1rem;
         }
-        .die.used { opacity: 0.35; }
 
         .bg-off-info {
             font-size: 0.85rem;
@@ -404,7 +408,6 @@
             display: none;
         }
 
-        /* === КНОПКИ И МОДАЛКА === */
         .bottom-controls {
             display: flex;
             gap: 10px;
@@ -463,7 +466,15 @@
             <button id="btn-chess" class="tab" onclick="switchGame('chess')">Шахматы</button>
             <button id="btn-backgammon" class="tab" onclick="switchGame('backgammon')">Нарды</button>
         </div>
-        <button id="theme-toggle" onclick="toggleTheme()">🎨 Стиль: Минимал</button>
+        <div class="settings-row">
+            <button id="theme-toggle" class="setting-btn" onclick="toggleTheme()">🎨 Минимал</button>
+            <select id="difficulty-select" onchange="changeDifficulty(this.value)" title="Сложность бота">
+                <option value="easy">Бот: Лёгкий</option>
+                <option value="medium" selected>Бот: Средний</option>
+                <option value="hard">Бот: Сложный</option>
+            </select>
+            <button id="sound-toggle" class="setting-btn" onclick="toggleSound()">🔊</button>
+        </div>
     </div>
 
     <div id="status">Ваш ход</div>
@@ -498,14 +509,92 @@
 
 <script>
     /* ==========================================
-       ГЛОБАЛЬНАЯ СИСТЕМА ТЕМ
+       ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+       ========================================== */
+    let soundEnabled = localStorage.getItem('board_sound') !== 'off';
+    const soundBtn = document.getElementById('sound-toggle');
+    let audioCtx = null;
+
+    function getAudioCtx() {
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    }
+
+    function updateSoundBtn() {
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    }
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('board_sound', soundEnabled ? 'on' : 'off');
+        updateSoundBtn();
+        if (soundEnabled) playSound('move');
+    }
+    updateSoundBtn();
+
+    function playSound(type) {
+        if (!soundEnabled) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const playTone = (freq, endFreq, duration, wave, gainVal, delay = 0) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + delay);
+            if (endFreq !== freq) {
+                osc.frequency.exponentialRampToValueAtTime(endFreq, now + delay + duration);
+            }
+            gain.gain.setValueAtTime(gainVal, now + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + delay);
+            osc.stop(now + delay + duration);
+        };
+
+        if (type === 'move') {
+            playTone(260, 120, 0.06, 'triangle', 0.18);
+        } else if (type === 'capture') {
+            playTone(180, 75, 0.1, 'square', 0.14);
+            playTone(420, 180, 0.08, 'triangle', 0.12, 0.03);
+        } else if (type === 'check') {
+            playTone(580, 580, 0.12, 'sine', 0.14);
+            playTone(440, 440, 0.14, 'sine', 0.12, 0.11);
+        } else if (type === 'dice') {
+            playTone(480, 220, 0.04, 'triangle', 0.14, 0);
+            playTone(540, 260, 0.04, 'triangle', 0.12, 0.06);
+            playTone(420, 190, 0.05, 'triangle', 0.12, 0.12);
+        } else if (type === 'win') {
+            playTone(523, 523, 0.15, 'triangle', 0.15, 0);
+            playTone(659, 659, 0.15, 'triangle', 0.15, 0.13);
+            playTone(784, 784, 0.3, 'triangle', 0.18, 0.26);
+        }
+    }
+
+    /* ==========================================
+       ГЛОБАЛЬНЫЕ ТЕМЫ И СЛОЖНОСТЬ БОТА
        ========================================== */
     const themeToggleBtn = document.getElementById('theme-toggle');
+    const diffSelect = document.getElementById('difficulty-select');
     let currentTheme = localStorage.getItem('board_theme') || 'minimal';
+    let botDifficulty = localStorage.getItem('board_difficulty') || 'medium';
+    diffSelect.value = botDifficulty;
+
+    function changeDifficulty(val) {
+        botDifficulty = val;
+        localStorage.setItem('board_difficulty', val);
+    }
 
     function applyTheme() {
         document.body.classList.toggle('theme-wood', currentTheme === 'wood');
-        themeToggleBtn.textContent = currentTheme === 'wood' ? '🪵 Стиль: Дерево' : '🎨 Стиль: Минимал';
+        themeToggleBtn.textContent = currentTheme === 'wood' ? '🪵 Дерево' : '🎨 Минимал';
     }
 
     function toggleTheme() {
@@ -590,7 +679,7 @@
     }
 
     /* ==========================================
-       ОБЩИЕ ПЕРЕМЕННЫЕ ДЛЯ ШАШЕК И ШАХМАТ
+       ШАШКИ И ШАХМАТЫ
        ========================================== */
     let board = [];
     let playerColor = 'white';
@@ -598,8 +687,8 @@
     let turn = 'white';
     let selected = null;
     let gameOver = false;
-    let chainPiece = null; // для цепного взятия в шашках
-    let enPassantTarget = null; // {r, c} для взятия на проходе
+    let chainPiece = null;
+    let enPassantTarget = null;
     let pendingPromotion = null;
 
     function initBoardGame() {
@@ -691,19 +780,15 @@
 
     function onCellClick(r, c) {
         if (gameOver || turn !== playerColor || pendingPromotion) return;
-
-        if (currentGame === 'checkers') {
-            handleCheckersClick(r, c);
-        } else {
-            handleChessClick(r, c);
-        }
+        if (currentGame === 'checkers') handleCheckersClick(r, c);
+        else handleChessClick(r, c);
     }
 
     /* ==========================================
-       ШАШКИ: ОБЯЗАТЕЛЬНЫЙ БОЙ И ЦЕПНОЕ ВЗЯТИЕ
+       ШАШКИ
        ========================================== */
-    function getCheckersCapturesFrom(r, c, color) {
-        const p = board[r][c];
+    function getCheckersCapturesFrom(r, c, color, b = board) {
+        const p = b[r][c];
         if (!p) return [];
         const res = [];
         const dirs = [[-1,-1], [-1,1], [1,-1], [1,1]];
@@ -711,14 +796,14 @@
             if (!p.isKing) {
                 const mr = r + dr, mc = c + dc;
                 const jr = r + dr * 2, jc = c + dc * 2;
-                if (inBounds(jr, jc) && !board[jr][jc] && board[mr][mc] && board[mr][mc].color !== color) {
+                if (inBounds(jr, jc) && !b[jr][jc] && b[mr][mc] && b[mr][mc].color !== color) {
                     res.push({ fromR: r, fromC: c, toR: jr, toC: jc, capR: mr, capC: mc, capture: true });
                 }
             } else {
                 let step = 1, foundEnemy = null;
                 while (inBounds(r + dr * step, c + dc * step)) {
                     const cr = r + dr * step, cc = c + dc * step;
-                    const cell = board[cr][cc];
+                    const cell = b[cr][cc];
                     if (cell) {
                         if (cell.color === color || foundEnemy) break;
                         foundEnemy = { r: cr, c: cc };
@@ -732,27 +817,27 @@
         return res;
     }
 
-    function getLegalCheckersMoves(color) {
-        if (chainPiece) {
-            return getCheckersCapturesFrom(chainPiece.r, chainPiece.c, color);
+    function getLegalCheckersMoves(color, b = board) {
+        if (b === board && chainPiece) {
+            return getCheckersCapturesFrom(chainPiece.r, chainPiece.c, color, b);
         }
         let captures = [], moves = [];
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
-                const p = board[r][c];
+                const p = b[r][c];
                 if (!p || p.color !== color) continue;
-                captures.push(...getCheckersCapturesFrom(r, c, color));
+                captures.push(...getCheckersCapturesFrom(r, c, color, b));
 
                 const dirs = p.isKing ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (color === 'white' ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
                 for (const [dr, dc] of dirs) {
                     if (!p.isKing) {
                         const nr = r + dr, nc = c + dc;
-                        if (inBounds(nr, nc) && !board[nr][nc]) {
+                        if (inBounds(nr, nc) && !b[nr][nc]) {
                             moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: false });
                         }
                     } else {
                         let step = 1;
-                        while (inBounds(r + dr * step, c + dc * step) && !board[r + dr * step][c + dc * step]) {
+                        while (inBounds(r + dr * step, c + dc * step) && !b[r + dr * step][c + dc * step]) {
                             moves.push({ fromR: r, fromC: c, toR: r + dr * step, toC: c + dc * step, capture: false });
                             step++;
                         }
@@ -760,7 +845,7 @@
                 }
             }
         }
-        return captures.length > 0 ? captures : moves; // обязательный бой
+        return captures.length > 0 ? captures : moves;
     }
 
     function handleCheckersClick(r, c) {
@@ -777,6 +862,7 @@
             const move = legal.find(m => m.fromR === selected.r && m.fromC === selected.c && m.toR === r && m.toC === c);
             if (move) {
                 executeCheckersMove(move);
+                playSound(move.capture ? 'capture' : 'move');
                 if (chainPiece) {
                     selected = chainPiece;
                     statusEl.textContent = 'Продолжайте взятие!';
@@ -788,7 +874,7 @@
                 if (!checkBoardGameEnd()) {
                     turn = botColor;
                     updateStatus();
-                    setTimeout(botTurn, 450);
+                    setTimeout(botTurn, 420);
                 }
             }
         }
@@ -811,9 +897,54 @@
         }
     }
 
+    function chooseCheckersBotMove() {
+        const legal = getLegalCheckersMoves(botColor);
+        if (legal.length === 0) return null;
+        if (botDifficulty === 'easy') {
+            return legal[Math.floor(Math.random() * legal.length)];
+        }
+        let bestScore = -9999;
+        let bestMoves = [];
+        for (const m of legal) {
+            const copy = cloneBoard(board);
+            const p = copy[m.fromR][m.fromC];
+            copy[m.toR][m.toC] = p;
+            copy[m.fromR][m.fromC] = null;
+            if (m.capture) copy[m.capR][m.capC] = null;
+            if ((p.color === 'white' && m.toR === 0) || (p.color === 'black' && m.toR === 7)) p.isKing = true;
+
+            let score = 0;
+            if (m.capture) score += 12;
+            const targetRow = botColor === 'white' ? 0 : 7;
+            if (m.toR === targetRow && !board[m.fromR][m.fromC].isKing) score += 10;
+            // продвижение вперёд
+            score += (botColor === 'white' ? (m.fromR - m.toR) : (m.toR - m.fromR)) * 1.5;
+            // контроль центра
+            score += (3.5 - Math.abs(m.toC - 3.5)) * 0.4;
+
+            if (botDifficulty === 'hard') {
+                // проверка, не подставляется ли шашка под бой соперника
+                const enemyMoves = getLegalCheckersMoves(playerColor, copy);
+                if (enemyMoves.some(em => em.capture)) score -= 14;
+                // бонус за возможность цепного взятия
+                if (m.capture && getCheckersCapturesFrom(m.toR, m.toC, botColor, copy).length > 0) score += 9;
+            }
+            score += Math.random() * 0.5;
+            if (score > bestScore) {
+                bestScore = score;
+                bestMoves = [m];
+            } else if (Math.abs(score - bestScore) < 0.01) {
+                bestMoves.push(m);
+            }
+        }
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
     /* ==========================================
-       ШАХМАТЫ: РОКИРОВКА, EN PASSANT, ПРЕВРАЩЕНИЕ, ШАХ/МАТ/ПАТ
+       ШАХМАТЫ
        ========================================== */
+    const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
     function findKing(color, b) {
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
@@ -880,13 +1011,11 @@
         } else if (p.type === 'K') {
             [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(([dr,dc]) => addIfValid(r+dr, c+dc));
             if (includeCastling && !p.moved && !isKingInCheck(p.color, b)) {
-                // Короткая рокировка
                 if (b[r][7] && b[r][7].type === 'R' && !b[r][7].moved && !b[r][5] && !b[r][6]) {
                     if (!isSquareAttacked(r, 5, enemy, b) && !isSquareAttacked(r, 6, enemy, b)) {
                         moves.push({ fromR: r, fromC: c, toR: r, toC: 6, castle: 'K' });
                     }
                 }
-                // Длинная рокировка
                 if (b[r][0] && b[r][0].type === 'R' && !b[r][0].moved && !b[r][1] && !b[r][2] && !b[r][3]) {
                     if (!isSquareAttacked(r, 3, enemy, b) && !isSquareAttacked(r, 2, enemy, b)) {
                         moves.push({ fromR: r, fromC: c, toR: r, toC: 2, castle: 'Q' });
@@ -909,23 +1038,23 @@
         return b.map(row => row.map(cell => cell ? { ...cell } : null));
     }
 
-    function getLegalChessMovesForPiece(r, c) {
-        const p = board[r][c];
+    function getLegalChessMovesForPiece(r, c, b = board) {
+        const p = b[r][c];
         if (!p) return [];
-        const pseudo = getPseudoChessMoves(r, c, board, true);
+        const pseudo = getPseudoChessMoves(r, c, b, true);
         return pseudo.filter(m => {
-            const copy = cloneBoard(board);
+            const copy = cloneBoard(b);
             applyChessMoveToBoard(m, copy);
             return !isKingInCheck(p.color, copy);
         });
     }
 
-    function getAllLegalChessMoves(color) {
+    function getAllLegalChessMoves(color, b = board) {
         const all = [];
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
-                if (board[r][c] && board[r][c].color === color) {
-                    all.push(...getLegalChessMovesForPiece(r, c));
+                if (b[r][c] && b[r][c].color === color) {
+                    all.push(...getLegalChessMovesForPiece(r, c, b));
                 }
             }
         }
@@ -938,9 +1067,7 @@
         b[m.fromR][m.fromC] = null;
         p.moved = true;
 
-        if (m.enPassant) {
-            b[m.fromR][m.toC] = null;
-        }
+        if (m.enPassant) b[m.fromR][m.toC] = null;
         if (m.castle === 'K') {
             b[m.fromR][5] = b[m.fromR][7];
             b[m.fromR][7] = null;
@@ -950,6 +1077,72 @@
             b[m.fromR][0] = null;
             b[m.fromR][3].moved = true;
         }
+    }
+
+    function evaluateChessBoard(b, color) {
+        let score = 0;
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const p = b[r][c];
+                if (!p) continue;
+                let val = PIECE_VALUES[p.type] || 0;
+                // Бонус за контроль центра
+                const centerDist = Math.abs(r - 3.5) + Math.abs(c - 3.5);
+                if (p.type !== 'K') val += (7 - centerDist) * 5;
+                if (p.type === 'P') {
+                    val += (p.color === 'white' ? (6 - r) : (r - 1)) * 8;
+                }
+                score += (p.color === color ? val : -val);
+            }
+        }
+        return score;
+    }
+
+    function chooseChessBotMove() {
+        const legal = getAllLegalChessMoves(botColor, board);
+        if (legal.length === 0) return null;
+        if (botDifficulty === 'easy') {
+            return legal[Math.floor(Math.random() * legal.length)];
+        }
+
+        let bestScore = -999999;
+        let bestMoves = [];
+        for (const m of legal) {
+            const copy = cloneBoard(board);
+            const mp = copy[m.fromR][m.fromC];
+            applyChessMoveToBoard(m, copy);
+            if (mp.type === 'P' && (m.toR === 0 || m.toR === 7)) mp.type = 'Q';
+
+            let score = evaluateChessBoard(copy, botColor);
+            if (m.castle) score += 25;
+            if (isKingInCheck(playerColor, copy)) score += 35;
+
+            if (botDifficulty === 'hard') {
+                // Смотрим лучший ответ соперника (глубина 2)
+                const enemyMoves = getAllLegalChessMoves(playerColor, copy);
+                if (enemyMoves.length === 0) {
+                    score = isKingInCheck(playerColor, copy) ? 99999 : 0;
+                } else {
+                    let worstAfterReply = 999999;
+                    for (const em of enemyMoves) {
+                        const copy2 = cloneBoard(copy);
+                        const emp = copy2[em.fromR][em.fromC];
+                        applyChessMoveToBoard(em, copy2);
+                        if (emp.type === 'P' && (em.toR === 0 || em.toR === 7)) emp.type = 'Q';
+                        const val = evaluateChessBoard(copy2, botColor);
+                        if (val < worstAfterReply) worstAfterReply = val;
+                    }
+                    score = worstAfterReply;
+                }
+            }
+
+            score += Math.random() * 4;
+            if (score > bestScore) {
+                bestScore = score;
+                bestMoves = [m];
+            }
+        }
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
     }
 
     function handleChessClick(r, c) {
@@ -964,16 +1157,18 @@
             const move = legal.find(m => m.toR === r && m.toC === c);
             if (move) {
                 const movingPiece = board[move.fromR][move.fromC];
+                const isCap = move.capture || board[move.toR][move.toC] !== null;
                 applyChessMoveToBoard(move, board);
                 enPassantTarget = move.doublePawn ? { r: (move.fromR + move.toR) / 2, c: move.fromC } : null;
                 selected = null;
 
                 if (movingPiece.type === 'P' && (move.toR === 0 || move.toR === 7)) {
+                    playSound(isCap ? 'capture' : 'move');
                     openPromotionModal(move.toR, move.toC, playerColor);
                     renderBoardGame();
                     return;
                 }
-                finishChessTurn();
+                finishChessTurn(isCap);
             }
         }
     }
@@ -990,19 +1185,22 @@
                 board[r][c].type = t;
                 pendingPromotion = null;
                 document.getElementById('promo-modal').style.display = 'none';
-                finishChessTurn();
+                finishChessTurn(false);
             };
             choices.appendChild(btn);
         });
         document.getElementById('promo-modal').style.display = 'flex';
     }
 
-    function finishChessTurn() {
+    function finishChessTurn(isCap = false) {
         renderBoardGame();
+        const nextTurn = turn === 'white' ? 'black' : 'white';
         if (!checkBoardGameEnd()) {
-            turn = turn === 'white' ? 'black' : 'white';
+            if (isKingInCheck(nextTurn, board)) playSound('check');
+            else playSound(isCap ? 'capture' : 'move');
+            turn = nextTurn;
             updateStatus();
-            if (turn === botColor) setTimeout(botTurn, 450);
+            if (turn === botColor) setTimeout(botTurn, 420);
         }
     }
 
@@ -1010,27 +1208,22 @@
         if (gameOver || turn !== botColor) return;
 
         if (currentGame === 'checkers') {
-            const legal = getLegalCheckersMoves(botColor);
-            if (legal.length === 0) { statusEl.textContent = 'Вы победили!'; gameOver = true; return; }
-            const m = legal[Math.floor(Math.random() * legal.length)];
+            const m = chooseCheckersBotMove();
+            if (!m) { statusEl.textContent = 'Вы победили!'; playSound('win'); gameOver = true; return; }
             executeCheckersMove(m);
+            playSound(m.capture ? 'capture' : 'move');
             renderBoardGame();
-            if (chainPiece) {
-                setTimeout(botTurn, 400);
-                return;
-            }
+            if (chainPiece) { setTimeout(botTurn, 400); return; }
             if (!checkBoardGameEnd()) { turn = playerColor; updateStatus(); }
         } else {
-            const legal = getAllLegalChessMoves(botColor);
-            if (legal.length === 0) { checkBoardGameEnd(); return; }
-            const caps = legal.filter(m => m.capture);
-            const pool = caps.length > 0 ? caps : legal;
-            const m = pool[Math.floor(Math.random() * pool.length)];
+            const m = chooseChessBotMove();
+            if (!m) { checkBoardGameEnd(); return; }
+            const isCap = m.capture || board[m.toR][m.toC] !== null;
             const mp = board[m.fromR][m.fromC];
             applyChessMoveToBoard(m, board);
             enPassantTarget = m.doublePawn ? { r: (m.fromR + m.toR) / 2, c: m.fromC } : null;
             if (mp.type === 'P' && (m.toR === 0 || m.toR === 7)) mp.type = 'Q';
-            finishChessTurn();
+            finishChessTurn(isCap);
         }
     }
 
@@ -1040,6 +1233,7 @@
             const nextMoves = getLegalCheckersMoves(nextTurn);
             if (nextMoves.length === 0) {
                 statusEl.textContent = turn === playerColor ? 'Вы победили!' : 'Бот победил!';
+                playSound('win');
                 gameOver = true;
                 return true;
             }
@@ -1047,22 +1241,43 @@
             const nextMoves = getAllLegalChessMoves(nextTurn);
             if (nextMoves.length === 0) {
                 if (isKingInCheck(nextTurn, board)) {
-                    statusEl.textContent = turn ===
+                    statusEl.textContent = turn === playerColor ? 'Мат! Вы победили!' : 'Мат! Бот победил!';
+                    playSound('win');
+                } else {
+                    statusEl.textContent = 'Пат! Ничья.';
+                }
+                gameOver = true;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function updateStatus() {
+        if (gameOver) return;
+        const cName = playerColor === 'white' ? 'Белые' : 'Чёрные';
+        if (turn === playerColor) {
+            const checkNote = (currentGame === 'chess' && isKingInCheck(playerColor, board)) ? ' — ШАХ!' : '';
+            statusEl.textContent = `Ваш ход (${cName})${checkNote}`;
+        } else {
+            statusEl.textContent = 'Ход бота...';
+        }
+    }
+
     /* ==========================================
-       НАРДЫ (Классические с баром и дублями)
+       НАРДЫ
        ========================================== */
-    let bgPoints = []; // массив из 24 объектов {color, count}
+    let bgPoints = [];
     let bgBar = { white: 0, black: 0 };
     let bgOff = { white: 0, black: 0 };
-    let bgTurn = 'white'; // игрок = white (идет 23 -> 0), бот = black (идет 0 -> 23)
+    let bgTurn = 'white';
     let bgDice = [];
-    let bgSelected = null; // индекс 0..23 или 'bar'
+    let bgSelected = null;
     let bgRolled = false;
     let bgGameOver = false;
 
     function bgInit() {
         bgPoints = Array.from({ length: 24 }, () => ({ color: null, count: 0 }));
-        // Стандартная расстановка для коротких нард
         bgPoints[23] = { color: 'white', count: 2 };
         bgPoints[12] = { color: 'white', count: 5 };
         bgPoints[7] = { color: 'white', count: 3 };
@@ -1093,6 +1308,7 @@
         bgDice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
         bgRolled = true;
         btnRoll.disabled = true;
+        playSound('dice');
         bgCheckNoMoves();
         bgRender();
     }
@@ -1149,6 +1365,7 @@
     function bgApplyMove(m, color) {
         const idx = bgDice.indexOf(m.die);
         if (idx > -1) bgDice.splice(idx, 1);
+        let hit = false;
 
         if (m.from === 'bar') bgBar[color]--;
         else {
@@ -1164,6 +1381,7 @@
                 bgBar[pt.color]++;
                 pt.color = color;
                 pt.count = 1;
+                hit = true;
             } else {
                 pt.color = color;
                 pt.count++;
@@ -1173,7 +1391,36 @@
         if (bgOff[color] >= 15) {
             bgGameOver = true;
             statusEl.textContent = color === 'white' ? 'Вы победили в нардах!' : 'Бот победил в нардах!';
+            playSound('win');
+        } else {
+            playSound(hit ? 'capture' : 'move');
         }
+    }
+
+    function bgChooseBotMove(moves) {
+        if (botDifficulty === 'easy') {
+            return moves[Math.floor(Math.random() * moves.length)];
+        }
+        let bestScore = -999;
+        let bestMove = moves[0];
+        for (const m of moves) {
+            let score = 0;
+            if (m.to === 'off') score += 40;
+            else {
+                const dest = bgPoints[m.to];
+                if (dest.color === 'white' && dest.count === 1) score += 25; // сбить фишку
+                if (dest.color === 'black' && dest.count === 1) score += 18; // закрыть точку (блок)
+                if (m.to >= 18) score += 10; // зайти в дом
+                score += m.die * 0.5;
+            }
+            if (m.from === 'bar') score += 30;
+            if (botDifficulty === 'hard' && m.from !== 'bar' && bgPoints[m.from].count === 2) {
+                score -= 10; // стараться не оставлять одиночку
+            }
+            score += Math.random() * 2;
+            if (score > bestScore) { bestScore = score; bestMove = m; }
+        }
+        return bestMove;
     }
 
     function bgClickPoint(i) {
@@ -1238,6 +1485,7 @@
         const d1 = 1 + Math.floor(Math.random() * 6);
         const d2 = 1 + Math.floor(Math.random() * 6);
         bgDice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
+        playSound('dice');
         bgRender();
 
         const step = () => {
@@ -1257,7 +1505,7 @@
                 setTimeout(step, 300);
                 return;
             }
-            const m = moves[Math.floor(Math.random() * moves.length)];
+            const m = bgChooseBotMove(moves);
             bgApplyMove(m, 'black');
             bgRender();
             setTimeout(step, 450);
@@ -1300,7 +1548,6 @@
             return ptEl;
         };
 
-        // Верхняя половина: 12..17 | бар | 18..23
         const topRow = document.createElement('div');
         topRow.className = 'bg-half-row';
         const qTopL = document.createElement('div'); qTopL.className = 'bg-quadrant';
@@ -1314,7 +1561,6 @@
         for (let i = 18; i <= 23; i++) qTopR.appendChild(makePoint(i, 'top'));
         topRow.append(qTopL, barTop, qTopR);
 
-        // Нижняя половина: 11..6 | бар | 5..0
         const botRow = document.createElement('div');
         botRow.className = 'bg-half-row';
         const qBotL = document.createElement('div'); qBotL.className = 'bg-quadrant';
@@ -1331,7 +1577,6 @@
 
         bgBoard.append(topRow, botRow);
 
-        // Кости и счётчик выхода
         const diceBox = document.getElementById('bg-dice');
         diceBox.innerHTML = '';
         bgDice.forEach(d => {
