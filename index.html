@@ -20,10 +20,6 @@
             --last-move-bg: rgba(246, 246, 105, 0.45);
             --hint-dot: rgba(0, 0, 0, 0.22);
             --check-bg: rgba(235, 64, 52, 0.75);
-            --bg-surface: #e6e4d5;
-            --tri-light: #eeeed2;
-            --tri-dark: #769656;
-            --bar-color: #262421;
         }
 
         body.theme-wood {
@@ -38,10 +34,6 @@
             --selected-bg: rgba(255, 215, 0, 0.55);
             --last-move-bg: rgba(255, 224, 102, 0.36);
             --hint-dot: rgba(30, 15, 5, 0.35);
-            --bg-surface: #d4a76a;
-            --tri-light: #f0d0a0;
-            --tri-dark: #6e3514;
-            --bar-color: #3d2111;
         }
 
         *, *::before, *::after {
@@ -258,188 +250,109 @@
             filter: drop-shadow(0 3px 3px rgba(0,0,0,0.5));
         }
 
-        /* === НАРДЫ === */
-        #backgammon-container {
+        /* === 21 (ОЧКО) И СТАВКИ === */
+        .bank-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .bet-pills {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .bet-btn {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-color);
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .bet-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        #bj-container {
             display: none;
             flex-direction: column;
-            align-items: center;
+            gap: 12px;
             width: 100%;
             max-width: 400px;
         }
 
-        .bg-board {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            background: var(--bg-surface);
-            border: 5px solid var(--bar-color);
-            border-radius: 6px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
-            overflow: hidden;
-            user-select: none;
-        }
-
-        .bg-half-row {
-            display: flex;
-            height: 155px;
-            width: 100%;
-        }
-
-        .bg-quadrant {
-            display: flex;
-            flex: 1;
-            justify-content: space-around;
-        }
-
-        .bg-bar {
-            width: 24px;
-            background: var(--bar-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            cursor: pointer;
-        }
-
-        .bg-point {
-            flex: 1;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .bg-point.top { justify-content: flex-start; padding-top: 2px; }
-        .bg-point.bottom { justify-content: flex-end; padding-bottom: 2px; }
-
-        .bg-tri {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            height: 85%;
-            z-index: 0;
-            pointer-events: none;
-        }
-        .bg-point.top .bg-tri { top: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-        .bg-point.bottom .bg-tri { bottom: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-
-        .bg-tri.light { background-color: var(--tri-light); }
-        .bg-tri.dark { background-color: var(--tri-dark); }
-
-        .bg-point.last-move-point::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: var(--last-move-bg);
-            z-index: 1;
-        }
-
-        .bg-point.selected-point::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: var(--selected-bg);
-            opacity: 0.55;
-            z-index: 1;
-        }
-
-        .bg-point.target-point::after {
-            content: '';
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--accent);
-            border: 2px solid #fff;
-            z-index: 5;
-        }
-        .bg-point.top.target-point::after { bottom: 4px; }
-        .bg-point.bottom.target-point::after { top: 4px; }
-
-        .bg-checker {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            z-index: 2;
-            margin: -2px 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.65rem;
-            font-weight: bold;
-            flex-shrink: 0;
-        }
-
-        .bg-checker.white {
-            background: #fff;
-            border: 2px solid #2b2b2b;
-            color: #2b2b2b;
-        }
-        .bg-checker.black {
-            background: #2b2b2b;
-            border: 2px solid #111;
-            color: #fff;
-        }
-
-        body.theme-wood .bg-checker.white {
-            background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f0e6d2 60%, #cbb896 100%);
-            border: 1.5px solid #8c7355;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.45);
-        }
-        body.theme-wood .bg-checker.black {
-            background: radial-gradient(circle at 32% 30%, #66584f 0%, #2c221e 65%, #120d0a 100%);
-            border: 1.5px solid #0e0906;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.55);
-        }
-
-        .bg-controls {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            margin-top: 10px;
-            gap: 8px;
-        }
-
-        .dice-box {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .die {
-            width: 34px;
-            height: 34px;
-            background: #fff;
-            color: #222;
-            border: 2px solid #222;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1.1rem;
-        }
-
-        .bg-off-info {
-            font-size: 0.85rem;
+        .bj-zone {
             background: var(--panel-bg);
-            padding: 6px 10px;
-            border-radius: 8px;
-            text-align: center;
+            border-radius: 10px;
+            padding: 10px 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
         }
 
-        #btn-bear-off {
-            padding: 8px 12px;
-            background: #d97706;
-            color: #fff;
-            border: none;
+        .bj-zone-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #d6d3ce;
+            margin-bottom: 8px;
+        }
+
+        .bj-cards {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            min-height: 78px;
+            align-items: center;
+        }
+
+        .playing-card {
+            width: 54px;
+            height: 76px;
             border-radius: 7px;
-            font-weight: 600;
-            cursor: pointer;
-            display: none;
+            background: #fff;
+            color: #1f1f1f;
+            border: 1.5px solid #2b2b2b;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px 6px;
+            font-weight: 800;
+            user-select: none;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+
+        .playing-card.red { color: #c62828; }
+        .playing-card.back {
+            background: repeating-linear-gradient(
+                45deg,
+                var(--board-border),
+                var(--board-border) 6px,
+                var(--accent) 6px,
+                var(--accent) 12px
+            );
+            color: transparent;
+        }
+
+        .card-corner { font-size: 0.85rem; line-height: 1; }
+        .card-suit { font-size: 1.25rem; text-align: center; line-height: 1; }
+
+        .bj-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
         }
 
         .bottom-controls {
@@ -499,7 +412,7 @@
         <div id="menu">
             <button id="btn-checkers" class="tab active" type="button" onclick="switchGame('checkers')">Шашки</button>
             <button id="btn-chess" class="tab" type="button" onclick="switchGame('chess')">Шахматы</button>
-            <button id="btn-backgammon" class="tab" type="button" onclick="switchGame('backgammon')">Нарды</button>
+            <button id="btn-blackjack" class="tab" type="button" onclick="switchGame('blackjack')">21</button>
         </div>
         <div class="settings-row">
             <button id="theme-toggle" class="setting-btn" type="button" onclick="toggleTheme()">🎨 Минимал</button>
@@ -516,7 +429,7 @@
             <button id="sound-toggle" class="setting-btn" type="button" onclick="toggleSound()">🔊</button>
         </div>
         <div class="stats-bar">
-            <span id="stats-text">Счёт — П: 0 · Поб: 0 · Нич: 0</span>
+            <span id="stats-text">Счёт — Поб: 0 · Пор: 0 · Нич: 0</span>
             <button class="stats-reset" type="button" onclick="resetStats()">Сброс</button>
         </div>
     </div>
@@ -528,18 +441,42 @@
         <div id="board"></div>
     </div>
 
-    <!-- Нарды -->
-    <div id="backgammon-container">
-        <div class="bg-board" id="bg-board"></div>
-        <div class="bg-controls">
-            <div class="dice-box" id="bg-dice"></div>
-            <button id="btn-bear-off" type="button" onclick="bgBearOffSelected()">Вывести фишку</button>
-            <div class="bg-off-info" id="bg-off-info">Выход Б:0 Ч:0</div>
+    <!-- 21 (Очко) -->
+    <div id="bj-container">
+        <div class="bank-bar">
+            <span id="bank-display">🪙 1000</span>
+            <div class="bet-pills" id="bet-pills">
+                <button class="bet-btn active" type="button" data-bet="25" onclick="setBet(25)">25</button>
+                <button class="bet-btn" type="button" data-bet="50" onclick="setBet(50)">50</button>
+                <button class="bet-btn" type="button" data-bet="100" onclick="setBet(100)">100</button>
+                <button class="bet-btn" type="button" data-bet="250" onclick="setBet(250)">250</button>
+            </div>
+        </div>
+
+        <div class="bj-zone">
+            <div class="bj-zone-head">
+                <span>Бот</span>
+                <span id="bj-bot-score">Очки: ?</span>
+            </div>
+            <div class="bj-cards" id="bj-bot-cards"></div>
+        </div>
+
+        <div class="bj-zone">
+            <div class="bj-zone-head">
+                <span>Вы (ставка: <b id="bj-active-bet">0</b>)</span>
+                <span id="bj-player-score">Очки: 0</span>
+            </div>
+            <div class="bj-cards" id="bj-player-cards"></div>
+        </div>
+
+        <div class="bj-actions">
+            <button id="btn-bj-deal" class="primary" type="button" onclick="bjStartRound()">Сдать</button>
+            <button id="btn-bj-hit" class="primary" type="button" onclick="bjHit()" disabled>Ещё</button>
+            <button id="btn-bj-stand" class="primary" type="button" onclick="bjStand()" disabled>Хватит</button>
         </div>
     </div>
 
     <div class="bottom-controls">
-        <button id="btn-roll" class="primary" type="button" style="display:none;" onclick="bgRoll()">Бросить кости</button>
         <button id="reset" class="primary" type="button" onclick="initCurrentGame()">Новая игра</button>
     </div>
 
@@ -660,7 +597,7 @@
     function playSound(type) {
         if (type === 'capture') hapticImpact('medium');
         else if (type === 'win') hapticNotify('success');
-        else if (type === 'move' || type === 'dice') hapticImpact('light');
+        else if (type === 'move') hapticImpact('light');
 
         if (!soundEnabled) return;
         const ctx = getAudioCtx();
@@ -691,10 +628,6 @@
         } else if (type === 'check') {
             playTone(580, 580, 0.12, 'sine', 0.14);
             playTone(440, 440, 0.14, 'sine', 0.12, 0.11);
-        } else if (type === 'dice') {
-            playTone(480, 220, 0.04, 'triangle', 0.14, 0);
-            playTone(540, 260, 0.04, 'triangle', 0.12, 0.06);
-            playTone(420, 190, 0.05, 'triangle', 0.12, 0.12);
         } else if (type === 'win') {
             playTone(523, 523, 0.15, 'triangle', 0.15, 0);
             playTone(659, 659, 0.15, 'triangle', 0.15, 0.13);
@@ -756,7 +689,7 @@
     function changeColorPref(val) {
         colorPref = val;
         safeStorageSet('board_color_pref', val);
-        if (currentGame !== 'backgammon') initBoardGame();
+        if (currentGame !== 'blackjack') initBoardGame();
     }
 
     function applyTheme() {
@@ -769,10 +702,48 @@
         currentTheme = currentTheme === 'minimal' ? 'wood' : 'minimal';
         safeStorageSet('board_theme', currentTheme);
         applyTheme();
-        if (currentGame !== 'backgammon') renderBoardGame();
-        else bgRender();
+        if (currentGame === 'blackjack') bjRender();
+        else renderBoardGame();
     }
     applyTheme();
+
+    /* ==========================================
+       ВАЛЮТА И СТАВКИ
+       ========================================== */
+    const START_BANK = 1000;
+    let bank = Math.max(0, Number(safeStorageGet('board_bank', String(START_BANK))) || 0);
+    let selectedBet = Number(safeStorageGet('board_bet', '25')) || 25;
+
+    function syncBankUI() {
+        const el = document.getElementById('bank-display');
+        if (el) el.textContent = `🪙 ${bank}`;
+        document.querySelectorAll('#bet-pills .bet-btn').forEach(btn => {
+            const val = Number(btn.dataset.bet);
+            btn.classList.toggle('active', val === selectedBet);
+        });
+    }
+
+    function setBet(amount) {
+        selectedBet = amount;
+        safeStorageSet('board_bet', String(amount));
+        syncBankUI();
+    }
+
+    function changeBank(delta) {
+        bank = Math.max(0, bank + delta);
+        safeStorageSet('board_bank', String(bank));
+        syncBankUI();
+    }
+
+    function ensureBankForPlay() {
+        if (bank <= 0) {
+            bank = START_BANK;
+            safeStorageSet('board_bank', String(bank));
+            syncBankUI();
+            return true;
+        }
+        return false;
+    }
 
     /* ==========================================
        ВЕКТОРНЫЕ SVG-ФИГУРЫ ДЛЯ ШАХМАТ
@@ -821,31 +792,32 @@
        НАВИГАЦИЯ
        ========================================== */
     const boardContainer = document.getElementById('board-container');
-    const bgContainer = document.getElementById('backgammon-container');
+    const bjContainer = document.getElementById('bj-container');
     const boardEl = document.getElementById('board');
     const statusEl = document.getElementById('status');
-    const btnRoll = document.getElementById('btn-roll');
+    const resetBtn = document.getElementById('reset');
 
     let currentGame = 'checkers';
 
     function switchGame(game) {
         clearAllTimers();
         currentGame = game;
+
         document.getElementById('btn-checkers').classList.toggle('active', game === 'checkers');
         document.getElementById('btn-chess').classList.toggle('active', game === 'chess');
-        document.getElementById('btn-backgammon').classList.toggle('active', game === 'backgammon');
-        colorSelect.style.display = game === 'backgammon' ? 'none' : 'inline-block';
+        document.getElementById('btn-blackjack').classList.toggle('active', game === 'blackjack');
 
-        boardContainer.style.display = game === 'backgammon' ? 'none' : 'flex';
-        bgContainer.style.display = game === 'backgammon' ? 'flex' : 'none';
-        btnRoll.style.display = game === 'backgammon' ? 'inline-block' : 'none';
+        colorSelect.style.display = game === 'blackjack' ? 'none' : 'inline-block';
+        boardContainer.style.display = game === 'blackjack' ? 'none' : 'flex';
+        bjContainer.style.display = game === 'blackjack' ? 'flex' : 'none';
+        resetBtn.style.display = game === 'blackjack' ? 'none' : 'inline-block';
 
         initCurrentGame();
     }
 
     function initCurrentGame() {
         clearAllTimers();
-        if (currentGame === 'backgammon') bgInit();
+        if (currentGame === 'blackjack') bjInit();
         else initBoardGame();
     }
 
@@ -1466,335 +1438,213 @@
     }
 
     /* ==========================================
-       НАРДЫ
+       21 (ОЧКО)
        ========================================== */
-    let bgPoints = [];
-    let bgBar = { white: 0, black: 0 };
-    let bgOff = { white: 0, black: 0 };
-    let bgTurn = 'white';
-    let bgDice = [];
-    let bgSelected = null;
-    let bgLastMove = null;
-    let bgRolled = false;
-    let bgGameOver = false;
+    const SUITS = [
+        { sym: '♠', red: false },
+        { sym: '♣', red: false },
+        { sym: '♥', red: true },
+        { sym: '♦', red: true }
+    ];
+    const RANKS_36 = [
+        { label: '6', val: 6 },
+        { label: '7', val: 7 },
+        { label: '8', val: 8 },
+        { label: '9', val: 9 },
+        { label: '10', val: 10 },
+        { label: 'В', val: 2 },
+        { label: 'Д', val: 3 },
+        { label: 'К', val: 4 },
+        { label: 'Т', val: 11 }
+    ];
 
-    function bgInit() {
-        bgPoints = Array.from({ length: 24 }, () => ({ color: null, count: 0 }));
-        bgPoints[23] = { color: 'white', count: 2 };
-        bgPoints[12] = { color: 'white', count: 5 };
-        bgPoints[7] = { color: 'white', count: 3 };
-        bgPoints[5] = { color: 'white', count: 5 };
+    let bjDeck = [];
+    let bjPlayer = [];
+    let bjBot = [];
+    let bjCurrentBet = 0;
+    let bjPhase = 'idle';
 
-        bgPoints[0] = { color: 'black', count: 2 };
-        bgPoints[11] = { color: 'black', count: 5 };
-        bgPoints[16] = { color: 'black', count: 3 };
-        bgPoints[18] = { color: 'black', count: 5 };
-
-        bgBar = { white: 0, black: 0 };
-        bgOff = { white: 0, black: 0 };
-        bgTurn = 'white';
-        bgDice = [];
-        bgSelected = null;
-        bgLastMove = null;
-        bgRolled = false;
-        bgGameOver = false;
-
-        btnRoll.disabled = false;
-        statusEl.textContent = 'Нарды: бросьте кости (вы — Белые)';
-        bgRender();
+    function createDeck36() {
+        const d = [];
+        for (const s of SUITS) {
+            for (const r of RANKS_36) d.push({ ...r, suit: s.sym, red: s.red });
+        }
+        for (let i = d.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [d[i], d[j]] = [d[j], d[i]];
+        }
+        return d;
     }
 
-    function bgRoll() {
-        if (bgGameOver || bgTurn !== 'white' || bgRolled) return;
-        const d1 = 1 + Math.floor(Math.random() * 6);
-        const d2 = 1 + Math.floor(Math.random() * 6);
-        bgDice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
-        bgRolled = true;
-        btnRoll.disabled = true;
-        playSound('dice');
-        bgCheckNoMoves();
-        bgRender();
+    function bjPoints(hand) {
+        return hand.reduce((sum, c) => sum + c.val, 0);
     }
 
-    function bgCanBearOff(color) {
-        if (bgBar[color] > 0) return false;
-        for (let i = 0; i < 24; i++) {
-            if (bgPoints[i].color === color && bgPoints[i].count > 0) {
-                if (color === 'white' && i > 5) return false;
-                if (color === 'black' && i < 18) return false;
-            }
-        }
-        return true;
+    function bjIsGolden(hand) {
+        return hand.length === 2 && hand[0].label === 'Т' && hand[1].label === 'Т';
     }
 
-    function bgGetValidTargets(from, color, diceArr) {
-        const uniqueDice = [...new Set(diceArr)];
-        const targets = [];
-        if (bgBar[color] > 0 && from !== 'bar') return [];
-
-        for (const d of uniqueDice) {
-            if (from === 'bar') {
-                const to = color === 'white' ? 24 - d : d - 1;
-                const pt = bgPoints[to];
-                if (!pt.color || pt.color === color || pt.count <= 1) {
-                    targets.push({ from: 'bar', to, die: d });
-                }
-            } else {
-                const to = color === 'white' ? from - d : from + d;
-                if (to >= 0 && to < 24) {
-                    const pt = bgPoints[to];
-                    if (!pt.color || pt.color === color || pt.count <= 1) {
-                        targets.push({ from, to, die: d });
-                    }
-                } else if (bgCanBearOff(color)) {
-                    targets.push({ from, to: 'off', die: d });
-                }
-            }
-        }
-        return targets;
+    function bjInit() {
+        matchId++;
+        bjDeck = [];
+        bjPlayer = [];
+        bjBot = [];
+        bjCurrentBet = 0;
+        bjPhase = 'idle';
+        syncBankUI();
+        document.getElementById('bj-active-bet').textContent = '0';
+        document.getElementById('bj-hit').disabled = true;
+        document.getElementById('bj-stand').disabled = true;
+        document.getElementById('bj-deal').disabled = false;
+        statusEl.textContent = 'Выберите ставку и нажмите «Сдать»';
+        bjRender();
     }
 
-    function bgGetAllMoves(color, diceArr) {
-        if (bgBar[color] > 0) return bgGetValidTargets('bar', color, diceArr);
-        let all = [];
-        for (let i = 0; i < 24; i++) {
-            if (bgPoints[i].color === color && bgPoints[i].count > 0) {
-                all.push(...bgGetValidTargets(i, color, diceArr));
-            }
+    function bjStartRound() {
+        clearAllTimers();
+        matchId++;
+        const currentMatch = matchId;
+        const replenished = ensureBankForPlay();
+        const bet = Math.min(selectedBet, bank);
+        if (bet <= 0) return;
+
+        changeBank(-bet);
+        bjCurrentBet = bet;
+        bjDeck = createDeck36();
+        bjPlayer = [bjDeck.pop(), bjDeck.pop()];
+        bjBot = [bjDeck.pop(), bjDeck.pop()];
+        bjPhase = 'player';
+
+        playSound('move');
+        document.getElementById('bj-active-bet').textContent = String(bjCurrentBet);
+        document.getElementById('bj-deal').disabled = true;
+        document.getElementById('bj-hit').disabled = false;
+        document.getElementById('bj-stand').disabled = false;
+
+        statusEl.textContent = replenished
+            ? 'Банк был пуст — начислено 1000 🪙. Ваш ход!'
+            : 'Ваш ход: «Ещё» или «Хватит»';
+
+        if (bjIsGolden(bjPlayer) && currentMatch === matchId) {
+            bjFinish('player_win', 'Золотое очко (два туза)! Вы выиграли!');
+            return;
         }
-        return all;
+        bjRender();
     }
 
-    function bgApplyMove(m, color) {
-        const idx = bgDice.indexOf(m.die);
-        if (idx > -1) bgDice.splice(idx, 1);
-        let hit = false;
-        bgLastMove = { from: m.from, to: m.to };
+    function bjHit() {
+        if (bjPhase !== 'player') return;
+        bjPlayer.push(bjDeck.pop());
+        playSound('move');
+        const pPts = bjPoints(bjPlayer);
+        bjRender();
 
-        if (m.from === 'bar') bgBar[color]--;
-        else {
-            bgPoints[m.from].count--;
-            if (bgPoints[m.from].count === 0) bgPoints[m.from].color = null;
-        }
-
-        if (m.to === 'off') {
-            bgOff[color]++;
-        } else {
-            const pt = bgPoints[m.to];
-            if (pt.color && pt.color !== color && pt.count === 1) {
-                bgBar[pt.color]++;
-                pt.color = color;
-                pt.count = 1;
-                hit = true;
-            } else {
-                pt.color = color;
-                pt.count++;
-            }
-        }
-
-        if (bgOff[color] >= 15) {
-            bgGameOver = true;
-            const playerWon = color === 'white';
-            statusEl.textContent = playerWon ? 'Вы победили в нардах!' : 'Бот победил в нардах!';
-            playSound('win');
-            recordResult(playerWon ? 'win' : 'loss');
-        } else {
-            playSound(hit ? 'capture' : 'move');
+        if (pPts > 21) {
+            bjFinish('bot_win', `Перебор (${pPts}) — бот забрал ставку`);
+        } else if (pPts === 21) {
+            bjStand();
         }
     }
 
-    function bgChooseBotMove(moves) {
-        if (botDifficulty === 'easy') {
-            return moves[Math.floor(Math.random() * moves.length)];
-        }
-        let bestScore = -999;
-        let bestMove = moves[0];
-        for (const m of moves) {
-            let score = 0;
-            if (m.to === 'off') score += 40;
-            else {
-                const dest = bgPoints[m.to];
-                if (dest.color === 'white' && dest.count === 1) score += 25;
-                if (dest.color === 'black' && dest.count === 1) score += 18;
-                if (m.to >= 18) score += 10;
-                score += m.die * 0.5;
-            }
-            if (m.from === 'bar') score += 30;
-            if (botDifficulty === 'hard' && m.from !== 'bar' && bgPoints[m.from].count === 2) {
-                score -= 10;
-            }
-            score += Math.random() * 2;
-            if (score > bestScore) { bestScore = score; bestMove = m; }
-        }
-        return bestMove;
-    }
+    function bjStand() {
+        if (bjPhase !== 'player') return;
+        bjPhase = 'bot';
+        document.getElementById('bj-hit').disabled = true;
+        document.getElementById('bj-stand').disabled = true;
+        statusEl.textContent = 'Ход бота...';
+        bjRender();
 
-    function bgClickPoint(i) {
-        if (bgGameOver || bgTurn !== 'white' || !bgRolled) return;
-        if (bgBar.white > 0) bgSelected = 'bar';
-
-        if (bgSelected !== null) {
-            const targets = bgGetValidTargets(bgSelected, 'white', bgDice);
-            const move = targets.find(t => t.to === i);
-            if (move) {
-                bgApplyMove(move, 'white');
-                bgSelected = bgBar.white > 0 ? 'bar' : null;
-                bgAfterWhiteMove();
-                return;
-            }
-        }
-        if (bgBar.white === 0 && bgPoints[i].color === 'white' && bgPoints[i].count > 0) {
-            bgSelected = i;
-        }
-        bgRender();
-    }
-
-    function bgBearOffSelected() {
-        if (bgSelected === null || bgSelected === 'bar') return;
-        const targets = bgGetValidTargets(bgSelected, 'white', bgDice);
-        const move = targets.find(t => t.to === 'off');
-        if (move) {
-            bgApplyMove(move, 'white');
-            bgSelected = null;
-            bgAfterWhiteMove();
-        }
-    }
-
-    function bgAfterWhiteMove() {
-        if (bgGameOver) { bgRender(); return; }
-        if (bgDice.length === 0) {
-            bgTurn = 'black';
-            bgRolled = false;
-            statusEl.textContent = 'Ход бота...';
-            bgRender();
-            scheduleTimer(bgBotTurn, 600);
-        } else {
-            bgCheckNoMoves();
-            bgRender();
-        }
-    }
-
-    function bgCheckNoMoves() {
-        if (bgGetAllMoves('white', bgDice).length === 0) {
-            statusEl.textContent = 'Нет доступных ходов — переход хода боту';
-            bgDice = [];
-            bgTurn = 'black';
-            bgRolled = false;
-            scheduleTimer(bgBotTurn, 900);
-        } else {
-            statusEl.textContent = 'Выберите фишку и пункт для хода';
-        }
-    }
-
-    function bgBotTurn() {
-        if (bgGameOver || bgTurn !== 'black') return;
-        const d1 = 1 + Math.floor(Math.random() * 6);
-        const d2 = 1 + Math.floor(Math.random() * 6);
-        bgDice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
-        playSound('dice');
-        bgRender();
-
+        const currentMatch = matchId;
         const step = () => {
-            if (bgGameOver || bgDice.length === 0) {
-                if (!bgGameOver) {
-                    bgTurn = 'white';
-                    bgRolled = false;
-                    btnRoll.disabled = false;
-                    statusEl.textContent = 'Ваш ход: бросьте кости';
+            if (currentMatch !== matchId || bjPhase !== 'bot') return;
+            const bPts = bjPoints(bjBot);
+            const target = botDifficulty === 'easy' ? 15 : (botDifficulty === 'hard' ? 18 : 17);
+            const shouldDraw = botDifficulty === 'easy'
+                ? (bPts < target && Math.random() < 0.75)
+                : (bPts < target);
+
+            if (shouldDraw && bjDeck.length > 0) {
+                bjBot.push(bjDeck.pop());
+                playSound('move');
+                bjRender();
+                if (bjPoints(bjBot) > 21) {
+                    bjFinish('player_win', `Перебор у бота (${bjPoints(bjBot)})! Вы выиграли!`);
+                    return;
                 }
-                bgRender();
+                scheduleTimer(step, 450);
                 return;
             }
-            const moves = bgGetAllMoves('black', bgDice);
-            if (moves.length === 0) {
-                bgDice = [];
-                scheduleTimer(step, 300);
-                return;
-            }
-            const m = bgChooseBotMove(moves);
-            bgApplyMove(m, 'black');
-            bgRender();
-            scheduleTimer(step, 450);
+            bjCompareHands();
         };
         scheduleTimer(step, 450);
     }
 
-    function bgRender() {
-        const bgBoard = document.getElementById('bg-board');
-        bgBoard.innerHTML = '';
+    function bjCompareHands() {
+        const pPts = bjPoints(bjPlayer);
+        const bPts = bjPoints(bjBot);
+        const pGolden = bjIsGolden(bjPlayer);
+        const bGolden = bjIsGolden(bjBot);
 
-        const validTargets = (bgTurn === 'white' && bgRolled && bgSelected !== null)
-            ? bgGetValidTargets(bgSelected, 'white', bgDice)
-            : [];
-
-        const canOff = validTargets.some(t => t.to === 'off');
-        document.getElementById('btn-bear-off').style.display = canOff ? 'inline-block' : 'none';
-
-        const makePoint = (i, pos) => {
-            const ptEl = document.createElement('div');
-            ptEl.className = `bg-point ${pos}`;
-            if (bgLastMove && (bgLastMove.from === i || bgLastMove.to === i)) ptEl.classList.add('last-move-point');
-            if (bgSelected === i) ptEl.classList.add('selected-point');
-            if (validTargets.some(t => t.to === i)) ptEl.classList.add('target-point');
-            ptEl.onclick = () => bgClickPoint(i);
-
-            const tri = document.createElement('div');
-            tri.className = `bg-tri ${i % 2 === 0 ? 'dark' : 'light'}`;
-            ptEl.appendChild(tri);
-
-            const p = bgPoints[i];
-            if (p.count > 0) {
-                const maxShow = Math.min(p.count, 5);
-                for (let k = 0; k < maxShow; k++) {
-                    const ch = document.createElement('div');
-                    ch.className = `bg-checker ${p.color}`;
-                    if (k === maxShow - 1 && p.count > 5) ch.textContent = p.count;
-                    ptEl.appendChild(ch);
-                }
-            }
-            return ptEl;
-        };
-
-        const topRow = document.createElement('div');
-        topRow.className = 'bg-half-row';
-        const qTopL = document.createElement('div'); qTopL.className = 'bg-quadrant';
-        for (let i = 12; i <= 17; i++) qTopL.appendChild(makePoint(i, 'top'));
-        const barTop = document.createElement('div'); barTop.className = 'bg-bar';
-        if (bgBar.black > 0) {
-            const ch = document.createElement('div'); ch.className = 'bg-checker black'; ch.textContent = bgBar.black;
-            barTop.appendChild(ch);
-        }
-        const qTopR = document.createElement('div'); qTopR.className = 'bg-quadrant';
-        for (let i = 18; i <= 23; i++) qTopR.appendChild(makePoint(i, 'top'));
-        topRow.append(qTopL, barTop, qTopR);
-
-        const botRow = document.createElement('div');
-        botRow.className = 'bg-half-row';
-        const qBotL = document.createElement('div'); qBotL.className = 'bg-quadrant';
-        for (let i = 11; i >= 6; i--) qBotL.appendChild(makePoint(i, 'bottom'));
-        const barBot = document.createElement('div'); barBot.className = 'bg-bar';
-        barBot.onclick = () => { if (bgBar.white > 0 && bgTurn === 'white') { bgSelected = 'bar'; bgRender(); } };
-        if (bgBar.white > 0) {
-            const ch = document.createElement('div'); ch.className = 'bg-checker white'; ch.textContent = bgBar.white;
-            barBot.appendChild(ch);
-        }
-        const qBotR = document.createElement('div'); qBotR.className = 'bg-quadrant';
-        for (let i = 5; i >= 0; i--) qBotR.appendChild(makePoint(i, 'bottom'));
-        botRow.append(qBotL, barBot, qBotR);
-
-        bgBoard.append(topRow, botRow);
-
-        const diceBox = document.getElementById('bg-dice');
-        diceBox.innerHTML = '';
-        bgDice.forEach(d => {
-            const el = document.createElement('div');
-            el.className = 'die';
-            el.textContent = d;
-            diceBox.appendChild(el);
-        });
-        document.getElementById('bg-off-info').textContent = `Выход Б:${bgOff.white} Ч:${bgOff.black}`;
+        if (pGolden && !bGolden) return bjFinish('player_win', 'Золотое очко! Победа!');
+        if (bGolden && !pGolden) return bjFinish('bot_win', 'У бота золотое очко — поражение');
+        if (pPts > bPts) return bjFinish('player_win', `Победа! ${pPts} против ${bPts}`);
+        if (bPts > pPts) return bjFinish('bot_win', `Поражение: ${pPts} против ${bPts}`);
+        return bjFinish('draw', `Ничья (${pPts}:${bPts}) — ставка возвращена`);
     }
 
+    function bjFinish(outcome, message) {
+        bjPhase = 'finished';
+        document.getElementById('bj-hit').disabled = true;
+        document.getElementById('bj-stand').disabled = true;
+        document.getElementById('bj-deal').disabled = false;
+
+        if (outcome === 'player_win') {
+            changeBank(bjCurrentBet * 2);
+            recordResult('win');
+            playSound('win');
+            statusEl.textContent = `${message} (+${bjCurrentBet} 🪙)`;
+        } else if (outcome === 'bot_win') {
+            recordResult('loss');
+            playSound('capture');
+            statusEl.textContent = `${message} (-${bjCurrentBet} 🪙)`;
+        } else {
+            changeBank(bjCurrentBet);
+            recordResult('draw');
+            playSound('move');
+            statusEl.textContent = message;
+        }
+        bjRender();
+    }
+
+    function renderCardEl(card, hidden = false) {
+        const el = document.createElement('div');
+        if (hidden) {
+            el.className = 'playing-card back';
+            return el;
+        }
+        el.className = `playing-card ${card.red ? 'red' : ''}`;
+        el.innerHTML = `<span class="card-corner">${card.label}</span><span class="card-suit">${card.suit}</span><span class="card-corner" style="align-self:flex-end;">${card.label}</span>`;
+        return el;
+    }
+
+    function bjRender() {
+        const botBox = document.getElementById('bj-bot-cards');
+        const playerBox = document.getElementById('bj-player-cards');
+        botBox.innerHTML = '';
+        playerBox.innerHTML = '';
+
+        const hideBotHole = bjPhase === 'player' && bjBot.length > 1;
+        bjBot.forEach((c, idx) => botBox.appendChild(renderCardEl(c, hideBotHole && idx === 1)));
+        bjPlayer.forEach(c => playerBox.appendChild(renderCardEl(c, false)));
+
+        const pPts = bjPoints(bjPlayer);
+        document.getElementById('bj-player-score').textContent = `Очки: ${pPts}`;
+        document.getElementById('bj-bot-score').textContent = hideBotHole
+            ? `Очки: ${bjBot[0].val} + ?`
+            : `Очки: ${bjPoints(bjBot)}`;
+    }
+
+    syncBankUI();
     initTelegramSDK();
     initBoardGame();
 </script>
