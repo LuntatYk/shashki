@@ -41,6 +41,22 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        @keyframes tableFadeIn {
+            from { opacity: 0; transform: translateY(6px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes cardDealIn {
+            from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes bankPulse {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             display: flex;
@@ -51,7 +67,7 @@
             min-height: 100vh;
             margin: 0;
             padding: 12px;
-            transition: background-color 0.2s, color 0.2s;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         .top-bar {
@@ -81,8 +97,10 @@
             border: none;
             border-radius: 7px;
             cursor: pointer;
-            transition: 0.15s;
+            transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
         }
+
+        button.tab:active { transform: scale(0.97); }
 
         button.tab.active {
             background: var(--accent);
@@ -106,7 +124,10 @@
             font-weight: 600;
             cursor: pointer;
             outline: none;
+            transition: border-color 0.15s ease, transform 0.12s ease;
         }
+
+        .setting-btn:active { transform: scale(0.96); }
 
         #difficulty-select { flex: 1.2; text-align: center; }
         #color-select { flex: 1; text-align: center; }
@@ -131,7 +152,10 @@
             padding: 3px 8px;
             font-size: 0.74rem;
             cursor: pointer;
+            transition: transform 0.12s ease;
         }
+
+        .stats-reset:active { transform: scale(0.95); }
 
         #status {
             font-size: 1rem;
@@ -139,6 +163,7 @@
             margin-bottom: 10px;
             text-align: center;
             min-height: 1.3em;
+            transition: opacity 0.18s ease;
         }
 
         /* === ДОСКА ШАШЕК И ШАХМАТ === */
@@ -146,6 +171,7 @@
             display: flex;
             justify-content: center;
             width: 100%;
+            animation: tableFadeIn 0.24s ease;
         }
 
         #board {
@@ -153,10 +179,11 @@
             grid-template-columns: repeat(8, min(11vw, 46px));
             grid-template-rows: repeat(8, min(11vw, 46px));
             border: 4px solid var(--board-border);
-            border-radius: 4px;
+            border-radius: 6px;
             overflow: hidden;
             user-select: none;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.38);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .cell {
@@ -165,6 +192,7 @@
             justify-content: center;
             cursor: pointer;
             position: relative;
+            transition: background-color 0.15s ease;
         }
 
         .white-cell { background-color: var(--cell-light); }
@@ -189,6 +217,7 @@
             background: var(--hint-dot);
             position: absolute;
             pointer-events: none;
+            transition: transform 0.15s ease;
         }
 
         .hint-capture::after {
@@ -213,7 +242,10 @@
             font-weight: bold;
             position: relative;
             z-index: 2;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
         }
+
+        .cell:active .checker { transform: scale(0.9); }
 
         .checker.white {
             background-color: #ffffff;
@@ -245,7 +277,9 @@
             height: 86%;
             z-index: 2;
             pointer-events: none;
+            transition: transform 0.14s ease;
         }
+        .cell:active .chess-svg { transform: scale(0.92); }
         body.theme-wood .chess-svg {
             filter: drop-shadow(0 3px 3px rgba(0,0,0,0.5));
         }
@@ -263,6 +297,11 @@
             font-weight: 600;
         }
 
+        #bank-display.pulse {
+            animation: bankPulse 0.32s ease;
+            color: var(--accent-hover);
+        }
+
         .bet-pills {
             display: flex;
             gap: 4px;
@@ -278,7 +317,10 @@
             font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.12s ease;
         }
+
+        .bet-btn:active { transform: scale(0.94); }
 
         .bet-btn.active {
             background: var(--accent);
@@ -292,6 +334,7 @@
             gap: 12px;
             width: 100%;
             max-width: 400px;
+            animation: tableFadeIn 0.24s ease;
         }
 
         .bj-zone {
@@ -331,6 +374,7 @@
             font-weight: 800;
             user-select: none;
             box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            animation: cardDealIn 0.22s ease backwards;
         }
 
         .playing-card.red { color: #c62828; }
@@ -370,10 +414,11 @@
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            transition: background 0.15s;
+            transition: background-color 0.15s ease, transform 0.12s ease;
         }
         button.primary:hover { background: var(--accent-hover); }
-        button.primary:disabled { opacity: 0.55; cursor: default; }
+        button.primary:active { transform: scale(0.96); }
+        button.primary:disabled { opacity: 0.55; cursor: default; transform: none; }
 
         #promo-modal {
             display: none;
@@ -390,6 +435,7 @@
             border-radius: 12px;
             text-align: center;
             box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            animation: tableFadeIn 0.18s ease;
         }
         .promo-box h3 { margin: 0 0 12px 0; font-size: 1rem; }
         .promo-choices { display: flex; gap: 10px; justify-content: center; }
@@ -553,16 +599,12 @@
 
     function hapticImpact(style = 'light') {
         if (!tg || !tg.HapticFeedback) return;
-        try {
-            tg.HapticFeedback.impactOccurred(style);
-        } catch (_) {}
+        try { tg.HapticFeedback.impactOccurred(style); } catch (_) {}
     }
 
     function hapticNotify(type = 'success') {
         if (!tg || !tg.HapticFeedback) return;
-        try {
-            tg.HapticFeedback.notificationOccurred(type);
-        } catch (_) {}
+        try { tg.HapticFeedback.notificationOccurred(type); } catch (_) {}
     }
 
     /* ==========================================
@@ -584,7 +626,7 @@
     }
 
     function updateSoundBtn() {
-        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundBtn) soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
     }
     function toggleSound() {
         soundEnabled = !soundEnabled;
@@ -646,8 +688,8 @@
     let currentTheme = safeStorageGet('board_theme', 'minimal');
     let botDifficulty = safeStorageGet('board_difficulty', 'medium');
     let colorPref = safeStorageGet('board_color_pref', 'random');
-    diffSelect.value = botDifficulty;
-    colorSelect.value = colorPref;
+    if (diffSelect) diffSelect.value = botDifficulty;
+    if (colorSelect) colorSelect.value = colorPref;
 
     let stats = (() => {
         try {
@@ -663,7 +705,7 @@
     })();
 
     function renderStats() {
-        statsText.textContent = `Счёт — Поб: ${stats.win} · Пор: ${stats.loss} · Нич: ${stats.draw}`;
+        if (statsText) statsText.textContent = `Счёт — Поб: ${stats.win} · Пор: ${stats.loss} · Нич: ${stats.draw}`;
     }
 
     function recordResult(kind) {
@@ -694,7 +736,7 @@
 
     function applyTheme() {
         document.body.classList.toggle('theme-wood', currentTheme === 'wood');
-        themeToggleBtn.textContent = currentTheme === 'wood' ? '🪵 Дерево' : '🎨 Минимал';
+        if (themeToggleBtn) themeToggleBtn.textContent = currentTheme === 'wood' ? '🪵 Дерево' : '🎨 Минимал';
         syncTelegramColors();
     }
 
@@ -714,9 +756,16 @@
     let bank = Math.max(0, Number(safeStorageGet('board_bank', String(START_BANK))) || 0);
     let selectedBet = Number(safeStorageGet('board_bet', '25')) || 25;
 
-    function syncBankUI() {
+    function syncBankUI(pulse = false) {
         const el = document.getElementById('bank-display');
-        if (el) el.textContent = `🪙 ${bank}`;
+        if (el) {
+            el.textContent = `🪙 ${bank}`;
+            if (pulse) {
+                el.classList.remove('pulse');
+                void el.offsetWidth;
+                el.classList.add('pulse');
+            }
+        }
         document.querySelectorAll('#bet-pills .bet-btn').forEach(btn => {
             const val = Number(btn.dataset.bet);
             btn.classList.toggle('active', val === selectedBet);
@@ -726,20 +775,20 @@
     function setBet(amount) {
         selectedBet = amount;
         safeStorageSet('board_bet', String(amount));
-        syncBankUI();
+        syncBankUI(false);
     }
 
     function changeBank(delta) {
         bank = Math.max(0, bank + delta);
         safeStorageSet('board_bank', String(bank));
-        syncBankUI();
+        syncBankUI(delta !== 0);
     }
 
     function ensureBankForPlay() {
         if (bank <= 0) {
             bank = START_BANK;
             safeStorageSet('board_bank', String(bank));
-            syncBankUI();
+            syncBankUI(true);
             return true;
         }
         return false;
@@ -799,18 +848,31 @@
 
     let currentGame = 'checkers';
 
+    function replayAnim(el, animName) {
+        if (!el) return;
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = `${animName} 0.24s ease`;
+    }
+
     function switchGame(game) {
         clearAllTimers();
         currentGame = game;
 
-        document.getElementById('btn-checkers').classList.toggle('active', game === 'checkers');
-        document.getElementById('btn-chess').classList.toggle('active', game === 'chess');
-        document.getElementById('btn-blackjack').classList.toggle('active', game === 'blackjack');
+        const btnCheckers = document.getElementById('btn-checkers');
+        const btnChess = document.getElementById('btn-chess');
+        const btnBj = document.getElementById('btn-blackjack');
+        if (btnCheckers) btnCheckers.classList.toggle('active', game === 'checkers');
+        if (btnChess) btnChess.classList.toggle('active', game === 'chess');
+        if (btnBj) btnBj.classList.toggle('active', game === 'blackjack');
 
-        colorSelect.style.display = game === 'blackjack' ? 'none' : 'inline-block';
-        boardContainer.style.display = game === 'blackjack' ? 'none' : 'flex';
-        bjContainer.style.display = game === 'blackjack' ? 'flex' : 'none';
-        resetBtn.style.display = game === 'blackjack' ? 'none' : 'inline-block';
+        if (colorSelect) colorSelect.style.display = game === 'blackjack' ? 'none' : 'inline-block';
+        if (boardContainer) boardContainer.style.display = game === 'blackjack' ? 'none' : 'flex';
+        if (bjContainer) bjContainer.style.display = game === 'blackjack' ? 'flex' : 'none';
+        if (resetBtn) resetBtn.style.display = game === 'blackjack' ? 'none' : 'inline-block';
+
+        if (game === 'blackjack') replayAnim(bjContainer, 'tableFadeIn');
+        else replayAnim(boardContainer, 'tableFadeIn');
 
         initCurrentGame();
     }
@@ -854,7 +916,8 @@
         chainPiece = null;
         enPassantTarget = null;
         pendingPromotion = null;
-        document.getElementById('promo-modal').style.display = 'none';
+        const promo = document.getElementById('promo-modal');
+        if (promo) promo.style.display = 'none';
 
         if (currentGame === 'checkers') {
             for (let r = 0; r < 8; r++) {
@@ -883,6 +946,7 @@
     function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
 
     function renderBoardGame() {
+        if (!boardEl) return;
         boardEl.innerHTML = '';
         const rows = playerColor === 'white' ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
         const cols = playerColor === 'white' ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
@@ -1022,7 +1086,7 @@
                 playSound(move.capture ? 'capture' : 'move');
                 if (chainPiece) {
                     selected = chainPiece;
-                    statusEl.textContent = 'Продолжайте взятие!';
+                    if (statusEl) statusEl.textContent = 'Продолжайте взятие!';
                     renderBoardGame();
                     return;
                 }
@@ -1332,6 +1396,8 @@
         pendingPromotion = { r, c, color };
         const currentMatch = matchId;
         const choices = document.getElementById('promo-choices');
+        const modal = document.getElementById('promo-modal');
+        if (!choices || !modal) return;
         choices.innerHTML = '';
         ['Q', 'R', 'B', 'N'].forEach(t => {
             const btn = document.createElement('button');
@@ -1341,12 +1407,12 @@
             btn.onclick = () => {
                 board[r][c].type = t;
                 pendingPromotion = null;
-                document.getElementById('promo-modal').style.display = 'none';
+                modal.style.display = 'none';
                 finishChessTurn(false, currentMatch);
             };
             choices.appendChild(btn);
         });
-        document.getElementById('promo-modal').style.display = 'flex';
+        modal.style.display = 'flex';
     }
 
     function finishChessTurn(isCap = false, expectedMatch = matchId) {
@@ -1368,7 +1434,7 @@
         if (currentGame === 'checkers') {
             const m = chooseCheckersBotMove();
             if (!m) {
-                statusEl.textContent = 'Вы победили!';
+                if (statusEl) statusEl.textContent = 'Вы победили!';
                 playSound('win');
                 recordResult('win');
                 gameOver = true;
@@ -1401,7 +1467,7 @@
             const nextMoves = getLegalCheckersMoves(nextTurn);
             if (nextMoves.length === 0) {
                 const playerWon = turn === playerColor;
-                statusEl.textContent = playerWon ? 'Вы победили!' : 'Бот победил!';
+                if (statusEl) statusEl.textContent = playerWon ? 'Вы победили!' : 'Бот победил!';
                 playSound('win');
                 recordResult(playerWon ? 'win' : 'loss');
                 gameOver = true;
@@ -1412,11 +1478,11 @@
             if (nextMoves.length === 0) {
                 if (isKingInCheck(nextTurn, board)) {
                     const playerWon = turn === playerColor;
-                    statusEl.textContent = playerWon ? 'Мат! Вы победили!' : 'Мат! Бот победил!';
+                    if (statusEl) statusEl.textContent = playerWon ? 'Мат! Вы победили!' : 'Мат! Бот победил!';
                     playSound('win');
                     recordResult(playerWon ? 'win' : 'loss');
                 } else {
-                    statusEl.textContent = 'Пат! Ничья.';
+                    if (statusEl) statusEl.textContent = 'Пат! Ничья.';
                     recordResult('draw');
                 }
                 gameOver = true;
@@ -1427,7 +1493,7 @@
     }
 
     function updateStatus() {
-        if (gameOver) return;
+        if (gameOver || !statusEl) return;
         const cName = playerColor === 'white' ? 'Белые' : 'Чёрные';
         if (turn === playerColor) {
             const checkNote = (currentGame === 'chess' && isKingInCheck(playerColor, board)) ? ' — ШАХ!' : '';
@@ -1464,6 +1530,15 @@
     let bjCurrentBet = 0;
     let bjPhase = 'idle';
 
+    function setBjButtons({ deal, hit, stand }) {
+        const d = document.getElementById('btn-bj-deal');
+        const h = document.getElementById('btn-bj-hit');
+        const s = document.getElementById('btn-bj-stand');
+        if (d && typeof deal === 'boolean') d.disabled = deal;
+        if (h && typeof hit === 'boolean') h.disabled = hit;
+        if (s && typeof stand === 'boolean') s.disabled = stand;
+    }
+
     function createDeck36() {
         const d = [];
         for (const s of SUITS) {
@@ -1491,12 +1566,11 @@
         bjBot = [];
         bjCurrentBet = 0;
         bjPhase = 'idle';
-        syncBankUI();
-        document.getElementById('bj-active-bet').textContent = '0';
-        document.getElementById('bj-hit').disabled = true;
-        document.getElementById('bj-stand').disabled = true;
-        document.getElementById('bj-deal').disabled = false;
-        statusEl.textContent = 'Выберите ставку и нажмите «Сдать»';
+        syncBankUI(false);
+        const betEl = document.getElementById('bj-active-bet');
+        if (betEl) betEl.textContent = '0';
+        setBjButtons({ deal: false, hit: true, stand: true });
+        if (statusEl) statusEl.textContent = 'Выберите ставку и нажмите «Сдать»';
         bjRender();
     }
 
@@ -1516,14 +1590,15 @@
         bjPhase = 'player';
 
         playSound('move');
-        document.getElementById('bj-active-bet').textContent = String(bjCurrentBet);
-        document.getElementById('bj-deal').disabled = true;
-        document.getElementById('bj-hit').disabled = false;
-        document.getElementById('bj-stand').disabled = false;
+        const betEl = document.getElementById('bj-active-bet');
+        if (betEl) betEl.textContent = String(bjCurrentBet);
+        setBjButtons({ deal: true, hit: false, stand: false });
 
-        statusEl.textContent = replenished
-            ? 'Банк был пуст — начислено 1000 🪙. Ваш ход!'
-            : 'Ваш ход: «Ещё» или «Хватит»';
+        if (statusEl) {
+            statusEl.textContent = replenished
+                ? 'Банк был пуст — начислено 1000 🪙. Ваш ход!'
+                : 'Ваш ход: «Ещё» или «Хватит»';
+        }
 
         if (bjIsGolden(bjPlayer) && currentMatch === matchId) {
             bjFinish('player_win', 'Золотое очко (два туза)! Вы выиграли!');
@@ -1549,9 +1624,8 @@
     function bjStand() {
         if (bjPhase !== 'player') return;
         bjPhase = 'bot';
-        document.getElementById('bj-hit').disabled = true;
-        document.getElementById('bj-stand').disabled = true;
-        statusEl.textContent = 'Ход бота...';
+        setBjButtons({ deal: true, hit: true, stand: true });
+        if (statusEl) statusEl.textContent = 'Ход бота...';
         bjRender();
 
         const currentMatch = matchId;
@@ -1594,30 +1668,29 @@
 
     function bjFinish(outcome, message) {
         bjPhase = 'finished';
-        document.getElementById('bj-hit').disabled = true;
-        document.getElementById('bj-stand').disabled = true;
-        document.getElementById('bj-deal').disabled = false;
+        setBjButtons({ deal: false, hit: true, stand: true });
 
         if (outcome === 'player_win') {
             changeBank(bjCurrentBet * 2);
             recordResult('win');
             playSound('win');
-            statusEl.textContent = `${message} (+${bjCurrentBet} 🪙)`;
+            if (statusEl) statusEl.textContent = `${message} (+${bjCurrentBet} 🪙)`;
         } else if (outcome === 'bot_win') {
             recordResult('loss');
             playSound('capture');
-            statusEl.textContent = `${message} (-${bjCurrentBet} 🪙)`;
+            if (statusEl) statusEl.textContent = `${message} (-${bjCurrentBet} 🪙)`;
         } else {
             changeBank(bjCurrentBet);
             recordResult('draw');
             playSound('move');
-            statusEl.textContent = message;
+            if (statusEl) statusEl.textContent = message;
         }
         bjRender();
     }
 
-    function renderCardEl(card, hidden = false) {
+    function renderCardEl(card, hidden = false, index = 0) {
         const el = document.createElement('div');
+        el.style.animationDelay = `${index * 45}ms`;
         if (hidden) {
             el.className = 'playing-card back';
             return el;
@@ -1630,23 +1703,36 @@
     function bjRender() {
         const botBox = document.getElementById('bj-bot-cards');
         const playerBox = document.getElementById('bj-player-cards');
+        if (!botBox || !playerBox) return;
         botBox.innerHTML = '';
         playerBox.innerHTML = '';
 
         const hideBotHole = bjPhase === 'player' && bjBot.length > 1;
-        bjBot.forEach((c, idx) => botBox.appendChild(renderCardEl(c, hideBotHole && idx === 1)));
-        bjPlayer.forEach(c => playerBox.appendChild(renderCardEl(c, false)));
+        bjBot.forEach((c, idx) => botBox.appendChild(renderCardEl(c, hideBotHole && idx === 1, idx)));
+        bjPlayer.forEach((c, idx) => playerBox.appendChild(renderCardEl(c, false, idx)));
 
         const pPts = bjPoints(bjPlayer);
-        document.getElementById('bj-player-score').textContent = `Очки: ${pPts}`;
-        document.getElementById('bj-bot-score').textContent = hideBotHole
-            ? `Очки: ${bjBot[0].val} + ?`
-            : `Очки: ${bjPoints(bjBot)}`;
+        const pScoreEl = document.getElementById('bj-player-score');
+        const bScoreEl = document.getElementById('bj-bot-score');
+        if (pScoreEl) pScoreEl.textContent = `Очки: ${pPts}`;
+        if (bScoreEl) {
+            bScoreEl.textContent = hideBotHole
+                ? `Очки: ${bjBot[0].val} + ?`
+                : `Очки: ${bjPoints(bjBot)}`;
+        }
     }
 
-    syncBankUI();
-    initTelegramSDK();
-    initBoardGame();
+    function bootApp() {
+        syncBankUI(false);
+        initTelegramSDK();
+        initBoardGame();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+    } else {
+        bootApp();
+    }
 </script>
 </body>
 </html>
